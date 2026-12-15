@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>控制台 · beehive</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --brand:#3b5bdb; --ink:#15181e; --body:#4a5058; --muted:#868d99; --faint:#a8aeb9; --line:#e8eaef; --line2:#f1f2f6; --ok:#2f9e6e; --amber:#c1891f; --red:#c9483f; }
+  body { width:1600px; height:1010px; overflow:hidden; background:#f5f6f8; color:var(--ink);
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased; display:flex; }
+  .mono { font-family:Consolas,"SF Mono",monospace; }
+  .num { font-variant-numeric:tabular-nums; }
+
+  aside { width:216px; flex:0 0 216px; background:#fff; border-right:1px solid var(--line); display:flex; flex-direction:column; }
+  .brand { height:66px; display:flex; align-items:center; gap:10px; padding:0 22px; border-bottom:1px solid var(--line2); }
+  .mark { width:21px; height:21px; display:grid; grid-template-columns:1fr 1fr; gap:2.5px; }
+  .mark i { border-radius:2.5px; background:#d5dae9; }
+  .mark i:nth-child(1){background:var(--brand);} .mark i:nth-child(4){background:#9fb0f2;}
+  .brand b { font-size:13px; letter-spacing:2.4px; font-weight:600; }
+  .brand span { font-size:10px; color:var(--faint); letter-spacing:1.2px; }
+  .nav { padding:14px 12px 0; }
+  .nav .label { font-size:10.5px; color:var(--faint); letter-spacing:1.4px; padding:10px 10px 7px; }
+  .nav a { display:flex; align-items:center; gap:9px; height:35px; padding:0 10px; border-radius:6px; font-size:13px; color:#454b55; text-decoration:none; }
+  .nav a svg { width:15px; height:15px; stroke:#9aa1ac; fill:none; stroke-width:1.6; }
+  .nav a.on { background:#eef1fd; color:var(--brand); font-weight:600; }
+  .nav a.on svg { stroke:var(--brand); }
+  .site-mini { padding:0 12px; }
+  .site-mini a { display:flex; align-items:center; gap:8px; height:32px; padding:0 10px; border-radius:6px; font-size:12px; color:#5a6170; text-decoration:none; }
+  .site-mini a.on { background:#fbf6ea; color:#8a6212; font-weight:600; }
+  .site-mini i { width:5px; height:5px; border-radius:50%; flex:0 0 5px; }
+  .site-mini em { margin-left:auto; font-style:normal; font-size:10.5px; color:var(--faint); }
+  .me { margin-top:auto; padding:14px 20px 18px; border-top:1px solid var(--line2); display:flex; align-items:center; gap:9px; }
+  .me .av { width:27px; height:27px; border-radius:50%; background:#eef1fd; color:var(--brand); display:grid; place-items:center; font-size:11px; font-weight:600; }
+  .me .t { font-size:12px; color:#3c434e; } .me .s { font-size:10.5px; color:var(--faint); margin-top:1px; }
+
+  main { flex:1; overflow:hidden; }
+  .topbar { height:66px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; padding:0 32px; gap:10px; }
+  .topbar .crumb { font-size:11.5px; color:var(--faint); }
+  .topbar h1 { font-size:16px; font-weight:600; }
+  .topbar .st { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--ok); background:#eef8f2; border-radius:5px; padding:4px 9px; margin-left:6px; }
+  .topbar .st i { width:5px; height:5px; border-radius:50%; background:var(--ok); }
+  .topbar .right { margin-left:auto; display:flex; gap:8px; }
+  .gb { font-size:11.5px; padding:7px 12px; border:1px solid var(--line); border-radius:6px; color:#5a6170; background:#fff; }
+  .gb.pri { background:var(--brand); border-color:var(--brand); color:#fff; }
+
+  .wrap { padding:20px 32px 0; }
+  .rowk { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; }
+  .k { background:#fff; border:1px solid var(--line); border-radius:9px; padding:14px 17px 13px; }
+  .k .t { font-size:11.5px; color:var(--muted); }
+  .k .v { font-size:24px; font-weight:600; margin-top:8px; letter-spacing:-.5px; display:flex; align-items:baseline; gap:5px; }
+  .k .v small { font-size:11.5px; font-weight:400; color:var(--faint); letter-spacing:0; }
+  .k .d { font-size:10.5px; color:var(--faint); margin-top:6px; }
+
+  .cols { display:grid; grid-template-columns:1fr 396px; gap:13px; margin-top:13px; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:9px; }
+  .ph { display:flex; align-items:center; padding:14px 17px 10px; }
+  .ph h2 { font-size:13px; font-weight:600; }
+  .ph .sub { font-size:10.5px; color:var(--faint); margin-left:8px; }
+  .ph .r { margin-left:auto; font-size:10.5px; color:var(--muted); display:flex; gap:12px; align-items:center; }
+  .lg { display:flex; align-items:center; gap:5px; } .lg i { width:7px; height:2.5px; border-radius:2px; }
+
+  .bars { padding:4px 17px 14px; display:flex; align-items:flex-end; }
+  .bg { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
+  .bg .pair { display:flex; align-items:flex-end; gap:4px; height:152px; }
+  .bg .b1 { width:17px; background:#e4e9fb; border-radius:3px 3px 0 0; }
+  .bg .b2 { width:17px; background:#3b5bdb; border-radius:3px 3px 0 0; opacity:.85; }
+  .bg .d { font-size:9.5px; color:#b6bcc6; margin-top:9px; font-family:Consolas,monospace; }
+
+  .codes { padding:2px 17px 14px; }
+  .stackbar { display:flex; height:9px; border-radius:5px; overflow:hidden; margin-top:4px; }
+  .stackbar i { display:block; height:100%; }
+  .clegend { display:flex; flex-wrap:wrap; gap:14px; margin-top:13px; font-size:11px; color:#5a6170; }
+  .clegend span { display:flex; align-items:center; gap:6px; }
+  .clegend b { font-weight:500; color:#23282f; }
+
+  .paths { width:100%; border-collapse:collapse; }
+  .paths th { font-size:10.5px; color:var(--faint); font-weight:400; text-align:right; padding:8px 0; border-top:1px solid var(--line2); }
+  .paths th:first-child { text-align:left; padding-left:17px; }
+  .paths th:last-child { padding-right:17px; }
+  .paths td { font-size:11.5px; padding:9px 0; border-top:1px solid var(--line2); text-align:right; color:#3c434e; }
+  .paths td:first-child { text-align:left; padding-left:17px; font-family:Consolas,monospace; font-size:11px; color:#454b55; }
+  .paths td:last-child { padding-right:17px; }
+
+  .lic { padding:2px 17px 14px; }
+  .lic .three { display:flex; gap:8px; }
+  .lic .cell { flex:1; background:#fbfbfc; border:1px solid var(--line2); border-radius:7px; padding:11px 12px; }
+  .lic .cell .n { font-size:19px; font-weight:600; letter-spacing:-.4px; }
+  .lic .cell .l { font-size:10.5px; color:var(--muted); margin-top:4px; }
+  .lic .cell.warn .n { color:#a8641c; }
+  .lic .cell.bad .n { color:#c9483f; }
+  .lic .note { font-size:10.5px; color:var(--faint); line-height:1.8; margin-top:11px; }
+
+  .quota { padding:0 17px 15px; }
+  .q { padding:9px 0; border-bottom:1px solid var(--line2); }
+  .q:last-child { border-bottom:none; }
+  .q .l { display:flex; font-size:11.5px; color:#3c434e; }
+  .q .l span { margin-left:auto; font-size:10.5px; color:var(--faint); }
+  .bar { height:5px; border-radius:3px; background:#f0f2f6; margin-top:6px; overflow:hidden; }
+  .bar i { display:block; height:100%; border-radius:3px; background:var(--brand); }
+  .bar.a i { background:#d9a13c; }
+
+  .dep { padding:0 17px 12px; }
+  .dep .it { padding:9px 0; border-bottom:1px solid var(--line2); }
+  .dep .it:last-child { border-bottom:none; }
+  .dep .t1 { font-size:11.5px; color:#2b313a; display:flex; align-items:center; gap:7px; }
+  .dep .t1 em { font-style:normal; font-size:10px; color:var(--faint); font-family:Consolas,monospace; }
+  .dep .t2 { font-size:10.5px; color:var(--faint); margin-top:3px; }
+  .tag { font-size:9.5px; border-radius:3px; padding:1px 5px; }
+  .tag.r { color:#a8641c; background:#fbf2e0; }
+
+  .ev { padding:2px 17px 14px; }
+  .ev .it { display:flex; gap:11px; padding:9px 0; border-bottom:1px solid var(--line2); }
+  .ev .it:last-child { border-bottom:none; }
+  .ev .tm { font-size:10.5px; color:var(--faint); width:52px; flex:0 0 52px; font-family:Consolas,monospace; padding-top:1px; }
+  .ev .tx { font-size:11.5px; color:#2b313a; line-height:1.65; }
+  .ev .dot { width:6px; height:6px; border-radius:50%; flex:0 0 6px; margin-top:5px; }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="mark"><i></i><i></i><i></i><i></i></div><b>GUOHV</b><span>CONSOLE</span></div>
+  <div class="nav">
+    <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>总览</a>
+    <a class="on" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 2.6 14.1 0 17M12 3.5c-2.6 2.4-2.6 14.1 0 17"/></svg>站点</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M6.5 17a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.2A3.6 3.6 0 0 1 17 17Z"/></svg>Cloudflare</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M3 12h3.5l2.4-6 3.6 12 2.4-6H21"/></svg>监控</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2.4A1.6 1.6 0 0 0 5.6 21h12.8A1.6 1.6 0 0 0 20 19.4V17"/></svg>发布</a>
+    <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 0 1-2-2 2 2 0 0 1 2-2 1.7 1.7 0 0 0 1.6-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 19.4 9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 2Z"/></svg>设置</a>
+    <div class="label">站 点</div>
+  </div>
+  <div class="site-mini">
+    <a href="#"><i style="background:#3b5bdb"></i>blog<em>41 篇</em></a>
+    <a href="#"><i style="background:#1f8a86"></i>library<em>116 条</em></a>
+    <a class="on" href="#"><i style="background:#c1891f"></i>beehive<em>7 项目</em></a>
+    <a href="#"><i style="background:#c9483f"></i>pdf<em>内测</em></a>
+    <a href="#"><i style="background:#6f55c9"></i>snap<em>v0.4.2</em></a>
+  </div>
+  <div class="me"><div class="av">刘</div><div><div class="t">刘国辉</div><div class="s">liu@guohv.com</div></div></div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <span class="crumb">站点 /</span>
+    <h1 class="mono" style="font-size:15px">beehive.guohv.com</h1>
+    <span class="st"><i></i>在线</span>
+    <div class="right">
+      <span class="gb">打开站点</span>
+      <span class="gb">查看代码</span>
+      <span class="gb pri">暂停监控</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="rowk">
+      <div class="k"><div class="t">今日请求</div><div class="v num">18,920</div><div class="d"><span style="color:#2f9e6e">↑ 3.1%</span> 较昨日同时段</div></div>
+      <div class="k"><div class="t">错误率</div><div class="v num">0.44<small>%</small></div><div class="d">共 83 次，其中 12 次为 5xx</div></div>
+      <div class="k"><div class="t">P95 延迟</div><div class="v num">212<small>ms</small></div><div class="d">D1 查询占 68%</div></div>
+      <div class="k"><div class="t">可用率 · 30 天</div><div class="v num">99.97<small>%</small></div><div class="d">最低的一天 99.81%</div></div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <div class="panel">
+          <div class="ph">
+            <h2>请求与错误</h2><span class="sub">近 7 天，左柱为请求、右柱为错误</span>
+            <div class="r"><span class="lg"><i style="background:#e4e9fb"></i>请求</span><span class="lg"><i style="background:#3b5bdb"></i>错误</span></div>
+          </div>
+          <div class="bars">
+            <div class="bg"><div class="pair"><div class="b1" style="height:118px"></div><div class="b2" style="height:9px"></div></div><span class="d">12-08</span></div>
+            <div class="bg"><div class="pair"><div class="b1" style="height:126px"></div><div class="b2" style="height:11px"></div></div><span class="d">12-09</span></div>
+            <div class="bg"><div class="pair"><div class="b1" style="height:104px"></div><div class="b2" style="height:7px"></div></div><span class="d">12-10</span></div>
+            <div class="bg"><div class="pair"><div class="b1" style="height:134px"></div><div class="b2" style="height:14px"></div></div><span class="d">12-11</span></div>
+            <div class="bg"><div class="pair"><div class="b1" style="height:142px"></div><div class="b2" style="height:10px"></div></div><span class="d">12-12</span></div>
+            <div class="bg"><div class="pair"><div class="b1" style="height:131px"></div><div class="b2" style="height:8px"></div></div><span class="d">12-13</span></div>
+            <div class="bg"><div class="pair"><div class="b1" style="height:147px"></div><div class="b2" style="height:13px"></div></div><span class="d">12-14</span></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:13px">
+          <div class="ph"><h2>状态码</h2><span class="sub">今日</span><div class="r"><span>共 18,920 次</span></div></div>
+          <div class="codes">
+            <div class="stackbar">
+              <i style="width:91.2%;background:#3b5bdb"></i>
+              <i style="width:5.4%;background:#9fb0f2"></i>
+              <i style="width:2.9%;background:#d9a13c"></i>
+              <i style="width:0.5%;background:#d4635b"></i>
+            </div>
+            <div class="clegend">
+              <span><i style="width:8px;height:8px;border-radius:2px;background:#3b5bdb"></i>2xx <b>17,254</b></span>
+              <span><i style="width:8px;height:8px;border-radius:2px;background:#9fb0f2"></i>3xx <b>1,022</b></span>
+              <span><i style="width:8px;height:8px;border-radius:2px;background:#d9a13c"></i>4xx <b>549</b></span>
+              <span><i style="width:8px;height:8px;border-radius:2px;background:#d4635b"></i>5xx <b>95</b></span>
+            </div>
+          </div>
+          <table class="paths">
+            <thead><tr><th>热门路径</th><th>请求</th><th>错误</th><th>P95</th></tr></thead>
+            <tbody>
+              <tr><td>/api/licenses</td><td class="num">4,812</td><td class="num">18</td><td class="num">248 ms</td></tr>
+              <tr><td>/api/licenses/verify</td><td class="num">3,940</td><td class="num">41</td><td class="num">186 ms</td></tr>
+              <tr><td>/api/products</td><td class="num">2,105</td><td class="num">4</td><td class="num">142 ms</td></tr>
+              <tr><td>/login</td><td class="num">1,688</td><td class="num">12</td><td class="num">98 ms</td></tr>
+              <tr><td>/api/backups</td><td class="num">604</td><td class="num">20</td><td class="num">412 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <div class="ph"><h2>授权</h2><span class="sub">这个站点独有的</span><div class="r"><span style="color:#3b5bdb">去签发</span></div></div>
+          <div class="lic">
+            <div class="three">
+              <div class="cell"><div class="n num">128</div><div class="l">有效授权</div></div>
+              <div class="cell warn"><div class="n num">6</div><div class="l">7 天内到期</div></div>
+              <div class="cell bad"><div class="n num">3</div><div class="l">已吊销</div></div>
+            </div>
+            <div class="note">昨天签发 4 份，最近一份 15:22。吊销不会删记录，机器指纹留在审计里可查。</div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:13px">
+          <div class="ph"><h2>数据用量</h2><span class="sub">D1 与 R2</span></div>
+          <div class="quota">
+            <div class="q"><div class="l">D1 存储<span class="num">184 MB / 5 GB</span></div><div class="bar"><i style="width:4%"></i></div></div>
+            <div class="q"><div class="l">D1 日均读取<span class="num">96 万行</span></div><div class="bar"><i style="width:19%"></i></div></div>
+            <div class="q"><div class="l">R2 备份<span class="num">3.6 GB / 10 GB</span></div><div class="bar a"><i style="width:36%"></i></div></div>
+            <div class="q" style="display:flex;font-size:10.5px;color:#a8aeb9;border:none;padding-bottom:2px">
+              <span>最近备份 今天 03:00</span><span style="margin-left:auto">保留 7 份</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:13px">
+          <div class="ph"><h2>最近发布</h2><div class="r"><span style="color:#3b5bdb">回滚</span></div></div>
+          <div class="dep">
+            <div class="it"><div class="t1">a3f91c7 <span style="color:#2f9e6e">成功</span><em>12 秒</em></div><div class="t2">今天 08:42 · 授权列表分页修正</div></div>
+            <div class="it"><div class="t1">7c2e418 <span style="color:#2f9e6e">成功</span><em>3 分 12 秒</em></div><div class="t2">12-12 21:06 · 迁移新增索引</div></div>
+            <div class="it"><div class="t1">1e90db4 <span class="tag r">已回滚</span><em>14 秒</em></div><div class="t2">12-10 19:33 · 验签超时改短，误伤正常请求</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:13px">
+      <div class="ph"><h2>最近异常</h2><span class="sub">连续 3 次探测失败才记一条</span><div class="r"><span>近 7 天共 2 条</span></div></div>
+      <div class="ev">
+        <div class="it"><span class="tm">12-12</span><span class="dot" style="background:#d9a13c"></span><span class="tx">21:06 发布后的 3 分钟内 P95 升到 640 ms，D1 迁移建索引导致，未触发报警阈值。</span></div>
+        <div class="it"><span class="tm">12-10</span><span class="dot" style="background:#d4635b"></span><span class="tx">19:33–19:41 有 8 分钟 5xx 占 4.2%，验签超时从 5 秒改到 1 秒，已回滚。</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
+
