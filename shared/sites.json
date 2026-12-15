@@ -4,7 +4,7 @@
     "host": "blog.guohv.com",
     "name": "HvBlog",
     "color": "#3b5bdb",
-    "repo": null,
+    "repo": "GuohvLiu/hv-blog",
     "login": false,
     "features": ["articles", "buildTime"]
   },
@@ -31,7 +31,7 @@
     "host": "pdfKit.guohv.com",
     "name": "pdfKit",
     "color": "#c9483f",
-    "repo": null,
+    "repo": "GuohvLiu/pdf-kit",
     "login": false,
     "features": ["jobs", "queue"]
   },
@@ -40,7 +40,7 @@
     "host": "snapKit.guohv.com",
     "name": "SnapKit",
     "color": "#6f55c9",
-    "repo": null,
+    "repo": "GuohvLiu/snap-kit",
     "login": false,
     "features": ["downloads", "channel", "verify"]
   }
