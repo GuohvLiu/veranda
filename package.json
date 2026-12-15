@@ -1,0 +1,21 @@
+{
+  "name": "veranda",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "portal",
+    "console",
+    "worker"
+  ],
+  "scripts": {
+    "dev": "concurrently -n portal,console -c blue,magenta \"npm:dev:portal\" \"npm:dev:console\"",
+    "dev:portal": "npm run dev -w portal",
+    "dev:console": "npm run dev -w console",
+    "dev:worker": "npm run dev -w worker",
+    "build": "npm run build -w console && npm run build -w portal",
+    "check": "npm run check -w portal && npm run check -w console && npm run check -w worker"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

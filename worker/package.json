@@ -1,0 +1,17 @@
+{
+  "name": "@veranda/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hono": "^5.0.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261211.1",
+    "typescript": "~6.0.3",
+    "wrangler": "^4.173.1"
+  }
+}
