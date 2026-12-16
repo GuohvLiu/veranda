@@ -16,7 +16,6 @@ export const text = {
     menu: "菜单",
     collapse: "收起侧栏",
     expand: "展开侧栏",
-    stub: "骨架先立着，数据从第五章起再往里填",
     missing: "没有这个页面",
     unknownSite: "没有这个站点",
     backOverview: "回总览"
@@ -169,6 +168,78 @@ export const text = {
     channels: {
       title: "发布通道",
       sub: "Workers 与 Pages"
+    }
+  },
+  monitor: {
+    lead: "Worker 每 5 分钟探一次，跑在边缘上，跟被探的站点分开",
+    refresh: "手动探一次",
+    done: "刚记下一轮",
+    skipped: "一分钟内只留一轮，刚才那回已经记过了",
+    notify: (email: string) => `告警收件人 ${email}`,
+    kpi: {
+      availability: "30 天可用率",
+      failed: (fail: number, total: number) => `共 ${fail} 次失败 / ${total} 次探测`,
+      avg: "平均响应",
+      avgNote: (site: string, trimmed: number) => `${site} 拉高整体，去尾是 ${trimmed} ms`,
+      avgPeak: (site: string) => `${site} 偏高`,
+      avgOnly: "全部站点一起算",
+      today: "今日探测",
+      todayNote: (n: number, rounds: number) => `${n} 个站点 × ${rounds} 轮`,
+      open: "未处理告警",
+      openAt: (t: string) => `最近一次 ${t}`,
+      openNone: "还没响过"
+    },
+    cells: {
+      title: "探测记录",
+      sub: "近 24 小时，每格 30 分钟",
+      legend: { ok: "正常", slow: "慢", fail: "失败", none: "无数据" } as Record<string, string>
+    },
+    spread: {
+      title: "响应分布",
+      sub: "近 24 小时，深色为 P50，浅色到 P95",
+      scale: (ms: number) => `满格 ${ms} ms`
+    },
+    detail: {
+      title: "探测明细",
+      sub: "按站点看最近一次结果",
+      site: "站点",
+      status: "状态码",
+      ms: "响应",
+      cert: "证书剩余",
+      fail: "连续失败",
+      verdict: "检查结果",
+      none: "无响应",
+      days: (n: number) => `${n} 天`
+    },
+    verdict: {
+      ok: "正常",
+      slow: "慢",
+      fail: "失败",
+      none: "没探过"
+    },
+    rules: {
+      title: "告警规则",
+      sub: "故意迟钝一点",
+      items: [
+        { tone: "warn", title: "连续 2 次失败记黄", note: "只写进 KV，不发信" },
+        { tone: "bad", title: "连续 3 次失败记红并发信", note: "一刻钟还没恢复才来打扰人" },
+        { tone: "warn", title: "单次响应超过 400 ms 记慢", note: "偏慢的站常态就这样，不当故障" },
+        { tone: "bad", title: "证书剩余不足 14 天发信", note: "等接上只读 token 才读得到" },
+        { tone: "bad", title: "GitHub Actions 定时失败", note: "这条走 GitHub 自己的邮件，不归这里" }
+      ]
+    },
+    alerts: {
+      title: "告警记录",
+      sub: "近 30 天",
+      empty: "还没响过"
+    },
+    retention: {
+      title: "数据留存",
+      sub: "KV health 一个键",
+      rounds: (n: number) => `已存 ${n} 轮`,
+      perDay: "每次一行，站点一起写",
+      cap: (days: number) => `超过 ${days} 天自动清掉`,
+      size: (v: string) => `现在 ${v}`
     }
   }
 };

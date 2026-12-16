@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import api from "./api";
+import { runRound } from "./monitor/store";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -15,4 +16,18 @@ app.get("/console/*", (c) => {
   return c.env.ASSETS.fetch(new URL("/console/index.html", c.req.url).toString());
 });
 
-export default app;
+export default {
+  fetch: app.fetch,
+  // 每 5 分钟一轮，探完写回 KV；写不进去也只记一行日志，不往外抛
+  scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(
+      runRound(env)
+        .then((r) => {
+          console.log(r.skipped ? "跳过：这一轮已经记过" : `记下 ${r.count} 条探测`);
+        })
+        .catch((err) => {
+          console.log("这一轮没跑完", String(err));
+        })
+    );
+  }
+} satisfies ExportedHandler<Env>;

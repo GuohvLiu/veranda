@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { friends, site } from "../config";
+import { friends } from "../config";
 import { text } from "../config/text";
 import FriendIcon from "./FriendIcon.vue";
 
 const t = text.portal.footer;
 const year = new Date().getFullYear();
-
-// 页脚只说一句跑在哪儿，外链指官网
-const CLOUDFLARE = "https://www.cloudflare.com/";
 </script>
 
 <template>
@@ -15,9 +12,9 @@ const CLOUDFLARE = "https://www.cloudflare.com/";
     <p class="base">
       <span>{{ t.copyright(year) }}</span>
       <span class="sep">·</span>
-      <a :href="site.repo" target="_blank" rel="noreferrer">{{ t.github }}</a>
+      {{ t.github }}
       <span class="sep">·</span>
-      <a :href="CLOUDFLARE" target="_blank" rel="noreferrer">{{ t.cloudflare }}</a>
+      {{ t.cloudflare }}
     </p>
 
     <nav class="friends" :aria-label="t.links">

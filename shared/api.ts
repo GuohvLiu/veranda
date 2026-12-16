@@ -216,3 +216,65 @@ export interface Cloudflare {
   dns: DnsRow[];
   channels: ChannelItem[];
 }
+
+// ---------- 监控 ----------
+
+// 一格半小时，24 小时 48 格；没探到就是 none，别拿 0 顶上
+export interface MonitorCell {
+  at: string;
+  tone: "ok" | "slow" | "fail" | "none";
+  ms: number | null;
+}
+
+export interface MonitorRow {
+  id: string;
+  host: string;
+  cells: MonitorCell[];
+  uptime: number | null;
+  status: number | null;
+  ms: number | null;
+  fail: number;
+  verdict: "ok" | "slow" | "fail" | "none";
+  certDays: number | null;
+}
+
+export interface MonitorSpread {
+  id: string;
+  p50: number;
+  p95: number;
+}
+
+export interface MonitorKpi {
+  availability: number;
+  failed: number;
+  total: number;
+  avgMs: number;
+  trimmedMs: number;
+  peakId: string | null;
+  today: number;
+  rounds: number;
+  open: number;
+  openAt: string | null;
+}
+
+export interface MonitorAlert {
+  at: string;
+  id: string;
+  text: string;
+  tone: "bad" | "warn" | "ok";
+}
+
+export interface MonitorRetention {
+  rounds: number;
+  days: number;
+  size: string;
+}
+
+export interface Monitor {
+  at: string;
+  kpi: MonitorKpi;
+  rows: MonitorRow[];
+  spread: MonitorSpread[];
+  alerts: MonitorAlert[];
+  retention: MonitorRetention;
+}

@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { accessGuard } from "../middleware/access";
+import { buildMonitor, runRound } from "../monitor/store";
 import { cloudflare, overview, site } from "./mock";
 
 const api = new Hono<{ Bindings: Env }>();
@@ -14,5 +15,10 @@ api.get("/sites/:id", (c) => {
 });
 
 api.get("/cloudflare", (c) => c.json(cloudflare()));
+
+api.get("/monitor", async (c) => c.json(await buildMonitor(c.env)));
+
+// 手动探一次，页面右上那个按钮走这里
+api.post("/monitor/probe", async (c) => c.json(await runRound(c.env)));
 
 export default api;
