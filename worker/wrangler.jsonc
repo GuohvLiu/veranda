@@ -3,6 +3,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-15",
   "observability": { "enabled": true },
+
+  // 入口只留 www.guohv.com 一个，workers.dev 子域不放出去
+  "workers_dev": false,
   "assets": {
     "directory": "../dist",
     "binding": "ASSETS",
@@ -12,8 +15,11 @@
   // 探测结果全落在这一个键上，30 天封顶。
   // 本地 dev 用不到真 id，上线前用 wrangler kv namespace create 换掉
   "kv_namespaces": [
-    { "binding": "HEALTH", "id": "00000000000000000000000000000000" }
+    { "binding": "HEALTH", "id": "f25c29e2bdfc425d9ce57cb2455aa6de" }
   ],
+
+  // 门户走自家域名，custom_domain 会顺带把 DNS 和证书一起建好
+  "routes": [{ "pattern": "www.guohv.com", "custom_domain": true }],
 
   "triggers": { "crons": ["*/5 * * * *"] },
 
@@ -23,8 +29,8 @@
 
     // Access 的 team 域和 AUD。这两个不值钱，浏览器那侧本来就看得见，
     // 放明文方便排查；真机密只有以后的 CF_API_TOKEN
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": "",
+    "ACCESS_TEAM_DOMAIN": "goohv.cloudflareaccess.com",
+    "ACCESS_AUD": "58195ebd70fb74a3663a922218f9a83575721d812fe371966ffce3f2fcc25275",
 
     // 只给本地开的口子，线上永远留空
     "DEV_BYPASS": ""

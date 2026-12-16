@@ -5,7 +5,7 @@ import type { MiddlewareHandler } from "hono";
 const HEADER = "Cf-Access-Jwt-Assertion";
 const KEY_TTL = 60 * 60 * 1000;
 
-interface Jwk extends JsonWebKey {
+interface Jwk {
   kid?: string;
   kty?: string;
   n?: string;
