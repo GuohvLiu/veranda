@@ -48,7 +48,7 @@ const blogHost = sites.find((s) => s.id === "blog")?.host ?? "";
   align-items: flex-start;
   gap: 96px;
   padding: 62px 68px 44px;
-  background: linear-gradient(175deg, #f2f5fd 0%, var(--v-bg-soft) 72%);
+  background: linear-gradient(175deg, var(--v-brand-wash) 0%, var(--v-bg-soft) 72%);
 }
 
 .left {
@@ -110,7 +110,7 @@ h1 em {
 .btn.ghost {
   background: var(--v-surface);
   border: 1px solid var(--v-line);
-  color: #3c434e;
+  color: var(--v-text);
 }
 
 @media (max-width: 1180px) {

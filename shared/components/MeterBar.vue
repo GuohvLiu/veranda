@@ -15,7 +15,7 @@ const width = computed(() => `${Math.min(100, Math.max(0, props.value))}%`);
 .bar {
   height: 5px;
   border-radius: 3px;
-  background: #f0f2f6;
+  background: var(--v-track);
   overflow: hidden;
 }
 .bar i {
@@ -25,9 +25,9 @@ const width = computed(() => `${Math.min(100, Math.max(0, props.value))}%`);
   background: var(--v-brand);
 }
 .amber i {
-  background: #d9a13c;
+  background: var(--v-gauge-warn);
 }
 .red i {
-  background: #d4635b;
+  background: var(--v-gauge-danger);
 }
 </style>

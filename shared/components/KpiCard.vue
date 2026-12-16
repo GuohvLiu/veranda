@@ -41,7 +41,7 @@ withDefaults(
 .t span {
   margin-left: auto;
   font-size: 10.5px;
-  color: #c3c8d1;
+  color: var(--v-faint-2);
 }
 .v {
   display: flex;

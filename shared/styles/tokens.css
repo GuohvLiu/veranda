@@ -9,8 +9,22 @@
   --v-muted: #868d99;
   --v-faint: #a8aeb9;
 
+  /* 正文和说明文字在上下两档之间的过渡色，按原有观感取用 */
+  --v-ink-soft: #23282f;
+  --v-ink-soft-2: #2b313a;
+  --v-text: #3c434e;
+  --v-text-soft: #4c525b;
+  --v-text-btn: #5a6170;
+  --v-muted-soft: #6d7480;
+  --v-muted-soft-2: #7c8393;
+  --v-muted-2: #9aa1ac;
+  --v-faint-2: #c3c8d1;
+
   --v-line: #e8eaef;
   --v-line-soft: #f1f2f6;
+  --v-line-2: #dfe2e9;
+  --v-line-3: #e3e6ec;
+  --v-track: #f0f2f6;
   --v-surface: #fff;
   --v-bg: #f5f6f8;
   --v-bg-soft: #fbfbfc;
@@ -25,10 +39,22 @@
   --v-amber-bg: #fbf2e0;
   --v-red-bg: #fceded;
   --v-brand-bg: #eef1fd;
+  /* 品牌蓝的浅档：请求柱、缓存柱、门户顶上那层渐变 */
+  --v-brand-soft: #dfe4fb;
+  --v-brand-soft-2: #dde3fa;
+  --v-brand-wash: #f2f5fd;
+
+  /* 状态条和配额条共用的三档，2xx 直接走品牌色 */
+  --v-gauge-info: #a9b6f5;
+  --v-gauge-warn: #d9a13c;
+  --v-gauge-danger: #d4635b;
 
   --v-radius-sm: 6px;
   --v-radius: 10px;
   --v-radius-lg: 12px;
+
+  /* 侧栏常驻宽度，抽屉也照这个值拉出来 */
+  --v-sidebar: 216px;
 
   --v-font: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", -apple-system, sans-serif;
   --v-mono: Consolas, "SF Mono", monospace;

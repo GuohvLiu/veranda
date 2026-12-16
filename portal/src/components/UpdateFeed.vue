@@ -63,7 +63,7 @@ h2 {
 
 .title {
   font-size: 13.5px;
-  color: #23282f;
+  color: var(--v-ink-soft);
 }
 
 .tag {

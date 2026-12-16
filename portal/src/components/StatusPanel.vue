@@ -78,7 +78,7 @@ const foot = computed(() => text.portal.status.minutesAgo(props.minutesAgo));
 
 .host {
   font-size: 12.5px;
-  color: #2b313a;
+  color: var(--v-ink-soft-2);
 }
 .ms {
   margin-left: auto;

@@ -1,5 +1,3 @@
-import { site } from "./index";
-
 // 控制台的界面文字都在这儿，模板里不出现中文
 export const text = {
   common: {
@@ -11,13 +9,13 @@ export const text = {
     overview: "概况总览",
     cloudflare: "赛博活佛",
     monitor: "系统监控",
-    group: "核心站点",
+    group: "全部站点",
     back: "回门户"
   },
   console: {
-    title: site.consoleName,
-    mark: "CONSOLE",
-    placeholder: "页面还没接数据",
+    menu: "菜单",
+    collapse: "收起侧栏",
+    expand: "展开侧栏",
     stub: "骨架先立着，数据从第五章起再往里填",
     missing: "没有这个页面",
     unknownSite: "没有这个站点",
@@ -86,6 +84,91 @@ export const text = {
     },
     releases: {
       title: "最近发布"
+    }
+  },
+  site: {
+    crumb: "全部站点",
+    online: "在线",
+    open: "打开站点",
+    code: "查看代码",
+    kpi: {
+      requests: "今日请求",
+      errorRate: "错误率",
+      p95: "P95 延迟",
+      availability: "可用率 · 30 天",
+      move: (v: number) => `${v >= 0 ? "↑" : "↓"} ${Math.abs(v)}%，较昨日同时段`,
+      errors: (all: number, s5: number) => `共 ${all} 次，其中 ${s5} 次为 5xx`,
+      lowDay: (v: string) => `最低的一天 ${v}`
+    },
+    chart: {
+      title: "请求与错误",
+      sub: "近 7 天，左柱为请求，右柱为错误",
+      requests: "请求",
+      errors: "错误"
+    },
+    status: {
+      title: "状态码",
+      sub: "今日",
+      total: (n: string) => `共 ${n} 次`,
+      path: "热门路径",
+      requests: "请求",
+      errors: "错误",
+      p95: "P95"
+    },
+    releases: {
+      title: "最近发布",
+      ok: "成功",
+      rollback: "已回滚",
+      seconds: (n: number) => `${n} 秒`
+    },
+    incidents: {
+      title: "最近异常",
+      sub: "连续 3 次探测失败才记一条",
+      count: (n: number) => `近 7 天共 ${n} 条`
+    }
+  },
+  cloudflare: {
+    zone: (zone: string, plan: string, account: string) => `${zone} · ${plan} · 账号 ${account}`,
+    dash: "去控制台改",
+    cards: {
+      limit: (v: string) => `日上限 ${v}`,
+      failed: "读取失败"
+    },
+    matrix: {
+      title: "配额矩阵",
+      sub: "谁在吃额度",
+      resource: "资源",
+      used: "已用",
+      limit: "上限",
+      share: "占比",
+      source: "主要来源",
+      over: "超限"
+    },
+    certs: {
+      title: "证书与安全",
+      link: "去改"
+    },
+    cache: {
+      title: "缓存命中",
+      sub: "近 14 天",
+      overall: "整体命中率",
+      diff: (v: string) => `较上周 ${v} pt`
+    },
+    dns: {
+      title: "DNS",
+      sub: "只改记录，改不了去官网",
+      link: "打开 Cloudflare",
+      name: "名称",
+      content: "内容",
+      proxy: "代理",
+      ttl: "TTL",
+      proxied: "已代理",
+      dnsOnly: "仅 DNS",
+      auto: "自动"
+    },
+    channels: {
+      title: "发布通道",
+      sub: "Workers 与 Pages"
     }
   }
 };

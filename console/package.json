@@ -8,6 +8,8 @@
     "check": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "element-plus": "^2.14.9",
     "vue": "^3.5.47",
     "vue-router": "^4.6.5"
   },

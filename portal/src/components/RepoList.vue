@@ -71,14 +71,14 @@ h2 {
   align-items: center;
   gap: 8px;
   font-size: 13.5px;
-  color: #23282f;
+  color: var(--v-ink-soft);
 }
 .n em {
   padding: 1px 5px;
   font-style: normal;
   font-size: 10.5px;
-  color: #9aa1ac;
-  border: 1px solid #e3e6ec;
+  color: var(--v-muted-2);
+  border: 1px solid var(--v-line-3);
   border-radius: 3px;
 }
 

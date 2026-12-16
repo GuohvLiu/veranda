@@ -1,10 +1,39 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import { Expand, Menu } from "@element-plus/icons-vue";
+import StatusPill from "@shared/components/StatusPill.vue";
+import BrandMark from "../components/layout/BrandMark.vue";
+import ConsoleSidebar from "../components/layout/ConsoleSidebar.vue";
+import IconButton from "../components/ui/IconButton.vue";
+import { useMediaQuery } from "../composables/useMediaQuery";
 import { site, sites } from "../config";
 import { text } from "../config/text";
 
 const route = useRoute();
+
+// 窄屏整条侧栏收进抽屉，宽屏留一条可收起的常驻栏
+const compact = useMediaQuery("(max-width: 959px)");
+const STORE_KEY = "veranda.sidebar.collapsed";
+const collapsed = ref(localStorage.getItem(STORE_KEY) === "1");
+const drawer = ref(false);
+
+watch(collapsed, (v) => localStorage.setItem(STORE_KEY, v ? "1" : "0"));
+// 换页就把抽屉合上，别让浮层压着新内容
+watch(() => route.fullPath, () => (drawer.value = false));
+// 从窄屏转回宽屏时抽屉没用了，顺手关掉
+watch(compact, () => (drawer.value = false));
+
+const openAside = () => {
+  if (compact.value) drawer.value = true;
+  else collapsed.value = false;
+};
+
+// 站点详情页的页头换成面包屑，站名不再在正文里重复一遍
+const current = computed(() => sites.find((s) => s.id === String(route.params.id)));
+const onSite = computed(() => route.name === "site" && !!current.value);
+const host = computed(() => current.value?.host ?? "");
+const repo = computed(() => current.value?.repo ?? "");
 
 // 页头标题认路由名，站点详情换成那个站的名字，其余一律落到 404 那句
 const title = computed(() => {
@@ -26,152 +55,86 @@ const title = computed(() => {
 </script>
 
 <template>
-  <div class="shell">
-    <aside>
-      <RouterLink class="brand" to="/">
-        <span class="mark">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3.6" y="4.4" width="16.8" height="2.2" rx="0.9" />
-            <rect x="4.6" y="7.6" width="2.6" height="8.8" rx="0.8" />
-            <rect x="10.7" y="7.6" width="2.6" height="8.8" rx="0.8" />
-            <rect x="16.8" y="7.6" width="2.6" height="8.8" rx="0.8" />
-            <rect x="3.6" y="17.4" width="16.8" height="2.2" rx="0.9" />
-          </svg>
-        </span>
-        <b>{{ site.wordmark }}</b>
-        <span class="suffix">{{ text.console.mark }}</span>
-      </RouterLink>
-
-      <nav class="nav">
-        <RouterLink to="/">{{ text.nav.overview }}</RouterLink>
-        <RouterLink to="/cloudflare">{{ text.nav.cloudflare }}</RouterLink>
-        <RouterLink to="/monitor">{{ text.nav.monitor }}</RouterLink>
-      </nav>
-
-      <p class="group">{{ text.nav.group }}</p>
-
-      <nav class="sites">
-        <RouterLink v-for="s in sites" :key="s.id" :to="`/site/${s.id}`">
-          <span class="dot" :style="{ background: `var(--site-${s.id})` }"></span>
-          {{ s.short }}
-        </RouterLink>
-      </nav>
+  <div class="shell" :class="{ off: collapsed && !compact, compact }">
+    <aside v-if="!compact" class="aside">
+      <ConsoleSidebar @toggle="collapsed = true" />
     </aside>
 
     <div class="main">
       <header>
-        <h1>{{ title }}</h1>
-        <a class="back" href="/">{{ text.nav.back }}</a>
+        <div v-if="compact || collapsed" class="brand-pill">
+          <RouterLink class="brand-pill__logo" to="/" :title="site.consoleName">
+            <BrandMark />
+          </RouterLink>
+          <IconButton
+            flush
+            :label="compact ? text.console.menu : text.console.expand"
+            @click="openAside"
+          >
+            <el-icon><Menu v-if="compact" /><Expand v-else /></el-icon>
+          </IconButton>
+        </div>
+
+        <template v-if="onSite">
+          <span class="crumb">{{ text.site.crumb }} /</span>
+          <h1 class="addr">{{ host }}</h1>
+          <StatusPill :label="text.site.online" tone="ok" />
+          <div class="acts">
+            <a :href="`https://${host}`" target="_blank" rel="noreferrer">{{ text.site.open }}</a>
+            <a v-if="repo" :href="`https://github.com/${repo}`" target="_blank" rel="noreferrer">
+              {{ text.site.code }}
+            </a>
+          </div>
+        </template>
+        <template v-else>
+          <h1>{{ title }}</h1>
+          <a class="back" href="/">{{ text.nav.back }}</a>
+        </template>
       </header>
 
       <div class="body">
-        <RouterView />
+        <RouterView :key="route.fullPath" />
       </div>
     </div>
+
+    <el-drawer
+      v-if="compact"
+      v-model="drawer"
+      class="side-drawer"
+      direction="ltr"
+      size="var(--v-sidebar)"
+      :with-header="false"
+      :append-to-body="false"
+    >
+      <ConsoleSidebar in-drawer />
+    </el-drawer>
   </div>
 </template>
 
 <style scoped>
 .shell {
   display: grid;
-  grid-template-columns: 216px 1fr;
+  grid-template-columns: var(--v-sidebar) 1fr;
   min-height: 100vh;
   background: var(--v-bg-soft);
+  transition: grid-template-columns 0.18s ease;
+}
+.shell.off {
+  grid-template-columns: 0 1fr;
+}
+/* 侧栏收进抽屉时只剩主内容一栏，别留着那 216px 的空位 */
+.shell.compact {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-aside {
-  display: flex;
-  flex-direction: column;
-  padding: 18px 12px;
+.aside {
+  overflow: hidden;
   background: var(--v-surface);
   border-right: 1px solid var(--v-line);
 }
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 8px 20px;
-}
-.mark {
-  display: block;
-  width: 25px;
-  height: 25px;
-  color: var(--v-brand);
-}
-.mark svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  fill: currentColor;
-}
-b {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 2.4px;
-}
-.suffix {
-  font-size: 10.5px;
-  color: var(--v-faint);
-  letter-spacing: 1.4px;
-}
-
-.nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.nav a {
-  display: flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 10px;
-  font-size: 13px;
-  color: #4c525b;
-  border-radius: var(--v-radius-sm);
-}
-.nav a:hover {
-  background: var(--v-bg);
-}
-.nav a.router-link-exact-active {
-  color: var(--v-brand);
-  background: var(--v-brand-bg);
-  font-weight: 500;
-}
-
-.group {
-  margin: 22px 0 8px;
-  padding-left: 10px;
-  font-size: 11px;
-  color: var(--v-faint);
-}
-
-.sites {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.sites a {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  height: 35px;
-  padding: 0 10px;
-  font-size: 12.5px;
-  color: #565d69;
-  border-radius: var(--v-radius-sm);
-}
-.sites a:hover {
-  background: var(--v-bg);
-}
-.sites a.router-link-exact-active {
-  background: var(--v-bg);
-  color: var(--v-ink);
-}
-.dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
+/* 收起来的时候别留一条竖线在左边 */
+.shell.off .aside {
+  border-right-color: transparent;
 }
 
 .main {
@@ -187,11 +150,80 @@ header {
   background: var(--v-surface);
   border-bottom: 1px solid var(--v-line);
 }
+
+/* 收起或窄屏时，页头左边这枚描边胶囊顶替侧栏的品牌位 */
+.brand-pill {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  padding: 0 3px;
+  margin-right: 14px;
+  border: 1px solid var(--v-line);
+  border-radius: var(--v-radius-sm);
+}
+.brand-pill__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  color: var(--v-brand);
+  border-radius: var(--v-radius-sm);
+  transition: background-color 0.15s ease;
+}
+.brand-pill__logo:hover {
+  background: var(--v-bg);
+}
+
 h1 {
+  min-width: 0;
+  overflow: hidden;
   font-size: 15px;
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 面包屑那截压小一点，和地址之间只留一个斜杠的距离 */
+.crumb {
+  flex: none;
+  margin-right: 3px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--v-faint);
+  white-space: nowrap;
+}
+.addr {
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+header :deep(.pill) {
+  margin-left: 10px;
+  white-space: nowrap;
+}
+.acts {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin-left: auto;
+}
+.acts a {
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--v-text-btn);
+  border: 1px solid var(--v-line);
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.acts a:hover {
+  color: var(--v-brand);
+  border-color: var(--v-brand);
 }
 .back {
+  flex: none;
   margin-left: auto;
   font-size: 12.5px;
   color: var(--v-muted);
@@ -202,5 +234,27 @@ h1 {
 
 .body {
   padding: 24px 28px;
+}
+
+@media (max-width: 959px) {
+  header {
+    padding: 0 16px;
+  }
+  .body {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .crumb {
+    display: none;
+  }
+  .brand-pill {
+    margin-right: 10px;
+  }
+  .acts a {
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
 }
 </style>

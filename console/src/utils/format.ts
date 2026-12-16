@@ -40,3 +40,13 @@ export function fmtWhen(iso: string): string {
   if (d.toDateString() === now.toDateString()) return `今天 ${clock}`;
   return `${d.getMonth() + 1}-${d.getDate()} ${clock}`;
 }
+
+// KPI 要原样看数，不缩成"万"
+export function fmtNum(n: number): string {
+  return n.toLocaleString("zh-CN");
+}
+
+export function fmtDay(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}-${d.getDate()}`;
+}

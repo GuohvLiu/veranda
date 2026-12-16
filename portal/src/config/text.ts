@@ -58,10 +58,10 @@ export const text = {
     },
 
     footer: {
-      copyright: (year: number) => `© ${year} ${site.host}`,
-      contact: "liu@guohv.com",
+      copyright: (year: number) => `© ${year} ${site.wordmark}`,
       github: "GitHub",
-      running: "跑在 Cloudflare Workers 上"
+      cloudflare: "Cloudflare",
+      links: "站点"
     }
   },
 

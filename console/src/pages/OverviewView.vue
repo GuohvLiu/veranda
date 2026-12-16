@@ -263,7 +263,7 @@ h2 {
   font-size: 12px;
 }
 .q-top span:first-child {
-  color: #3c434e;
+  color: var(--v-text);
 }
 .q-top .num {
   font-size: 11px;
@@ -289,7 +289,7 @@ h2 {
   justify-content: space-between;
   padding: 5px 0;
   font-size: 11.5px;
-  color: #4a5058;
+  color: var(--v-body);
 }
 .forecast b {
   font-weight: 400;
@@ -333,7 +333,7 @@ h2 {
   border-radius: 4px;
 }
 .txt {
-  color: #3c434e;
+  color: var(--v-text);
 }
 .at {
   margin-left: auto;
@@ -374,5 +374,19 @@ h2 {
   margin-top: 3px;
   font-size: 11px;
   color: var(--v-muted);
+}
+@media (max-width: 959px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

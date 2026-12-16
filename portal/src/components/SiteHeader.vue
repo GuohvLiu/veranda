@@ -80,7 +80,7 @@ nav {
 }
 nav a {
   font-size: 13.5px;
-  color: #4c525b;
+  color: var(--v-text-soft);
 }
 nav a:hover {
   color: var(--v-brand);
@@ -97,7 +97,7 @@ nav a:hover {
   gap: 6px;
   padding: 7px 13px;
   font-size: 12.5px;
-  color: #5a6170;
+  color: var(--v-text-btn);
   background: var(--v-surface);
   border: 1px solid var(--v-line);
   border-radius: 7px;
@@ -106,7 +106,7 @@ nav a:hover {
   width: 13px;
   height: 13px;
   fill: none;
-  stroke: #7c8393;
+  stroke: var(--v-muted-soft-2);
   stroke-width: 1.7;
 }
 </style>

@@ -67,7 +67,152 @@ export interface Overview {
   forecasts: ForecastItem[];
 }
 
+export interface SiteKpi {
+  requests: number;
+  errorRate: number;
+  errors: number;
+  errors5xx: number;
+  p95: number;
+  p95Note: string;
+  availability: number;
+  lowDay: number;
+  move: number;
+}
+
+export interface DayPair {
+  date: string;
+  requests: number;
+  errors: number;
+}
+
+export interface StatusSlice {
+  code: "2xx" | "3xx" | "4xx" | "5xx";
+  count: number;
+}
+
+export interface PathRow {
+  path: string;
+  requests: number;
+  errors: number;
+  p95: number;
+}
+
+export interface SiteRelease {
+  sha: string;
+  state: "ok" | "rollback";
+  seconds: number;
+  at: string;
+  text: string;
+}
+
+export interface Incident {
+  at: string;
+  tone: "warn" | "bad";
+  text: string;
+}
+
+// 站点独有的那块靠 extras 传，里面给什么渲染什么，
+// 前端不用认识站点 id，加第六个站也不用改页面
+export interface ExtraStat {
+  label: string;
+  value: string;
+  note?: string;
+}
+
+export interface ExtraMeter {
+  label: string;
+  value: number;
+  max: number;
+  text: string;
+  tone?: "brand" | "amber" | "red";
+}
+
+export interface ExtraRow {
+  label: string;
+  value: string;
+  note?: string;
+}
+
+export interface ExtraBlock {
+  key: string;
+  title: string;
+  hint?: string;
+  link?: { label: string; href: string };
+  stats?: ExtraStat[];
+  meters?: ExtraMeter[];
+  rows?: ExtraRow[];
+  note?: string;
+}
+
 export interface SiteDetail {
   at: string;
   row: SiteRow;
+  online: boolean;
+  kpi: SiteKpi;
+  week: DayPair[];
+  status: StatusSlice[];
+  paths: PathRow[];
+  extras: ExtraBlock[];
+  releases: SiteRelease[];
+  incidents: Incident[];
+}
+
+// ---------- Cloudflare ----------
+
+// 读不到的字段给 null，页面显示 —，不拿 0 顶上冒充真实值
+export interface QuotaItem {
+  key: string;
+  label: string;
+  usedText: string | null;
+  limitText: string | null;
+  ratio: number | null;
+  note: string;
+  source: string;
+}
+
+export interface CertRow {
+  key: string;
+  label: string;
+  value: string;
+  badge?: { text: string; tone: "ok" | "warn" | "bad" | "idle" };
+}
+
+export interface CacheRule {
+  path: string;
+  policy: string;
+  hit: string;
+}
+
+export interface CachePanel {
+  series: number[];
+  overall: number;
+  diff: number;
+  rules: CacheRule[];
+}
+
+export interface DnsRow {
+  name: string;
+  content: string;
+  type: string;
+  proxied: boolean;
+}
+
+export interface ChannelItem {
+  name: string;
+  kind: "Worker" | "Pages";
+  at: string;
+}
+
+export interface Cloudflare {
+  at: string;
+  zone: string;
+  plan: string;
+  account: string;
+  range: string;
+  cards: QuotaItem[];
+  matrix: QuotaItem[];
+  certs: CertRow[];
+  cache: CachePanel;
+  dns: DnsRow[];
+  channels: ChannelItem[];
 }

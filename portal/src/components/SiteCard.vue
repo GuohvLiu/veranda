@@ -99,11 +99,11 @@ h3 {
 }
 .meta b {
   font-weight: 500;
-  color: #6d7480;
+  color: var(--v-muted-soft);
 }
 .dot {
   margin: 0 6px;
-  color: #dfe2e9;
+  color: var(--v-line-2);
 }
 .go {
   display: grid;
@@ -118,7 +118,7 @@ h3 {
   width: 11px;
   height: 11px;
   fill: none;
-  stroke: #6d7480;
+  stroke: var(--v-muted-soft);
   stroke-width: 2;
 }
 </style>

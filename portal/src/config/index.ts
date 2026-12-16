@@ -20,3 +20,8 @@ export interface Site {
 
 // 五个子域也只有一个来源，页面不许自己写站点名和颜色
 export const sites: Site[] = sitesRaw as Site[];
+
+// 页脚友链只列已经上线的站，pdf 和 snap 上线后再把 id 添进这张表
+const FRIEND_IDS = ["blog", "library", "beehive"];
+
+export const friends = sites.filter((s) => FRIEND_IDS.includes(s.id));
