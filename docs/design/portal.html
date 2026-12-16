@@ -1,295 +1,752 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="UTF-8" />
-<title>guohv.com</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --brand: #3b5bdb;
-    --ink: #15181e;
-    --body: #4a5058;
-    --muted: #868d99;
-    --faint: #a8aeb9;
-    --line: #e8eaef;
-    --line-soft: #f1f2f6;
-    --ok: #2f9e6e;
-    --teal: #1f8a86;
-    --amber: #c1891f;
-    --red: #c9483f;
-    --violet: #6f55c9;
-  }
-  body {
-    width: 1600px; height: 1472px; overflow: hidden;
-    background: #fbfbfc; color: var(--ink);
-    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", -apple-system, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  .mono { font-family: Consolas, "SF Mono", monospace; }
-  .num { font-variant-numeric: tabular-nums; letter-spacing: -0.1px; }
+  <head>
+    <meta charset="UTF-8" />
+    <title>guohv.com</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --brand: #3b5bdb;
+        --ink: #15181e;
+        --body: #4a5058;
+        --muted: #868d99;
+        --faint: #a8aeb9;
+        --line: #e8eaef;
+        --line-soft: #f1f2f6;
+        --ok: #2f9e6e;
+        --teal: #1f8a86;
+        --amber: #c1891f;
+        --red: #c9483f;
+        --violet: #6f55c9;
+      }
+      body {
+        width: 1600px;
+        height: 1472px;
+        overflow: hidden;
+        background: #fbfbfc;
+        color: var(--ink);
+        font-family:
+          "Microsoft YaHei UI",
+          "Microsoft YaHei",
+          "PingFang SC",
+          -apple-system,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono {
+        font-family: Consolas, "SF Mono", monospace;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.1px;
+      }
 
-  header {
-    height: 74px; display: flex; align-items: center; padding: 0 68px;
-    border-bottom: 1px solid var(--line); background: #fff;
-  }
-  .brand { display: flex; align-items: center; gap: 11px; }
-  .mark { width: 25px; height: 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
-  .mark i { border-radius: 3px; background: #d5dae9; }
-  .mark i:nth-child(1) { background: var(--brand); }
-  .mark i:nth-child(4) { background: #9fb0f2; }
-  .brand b { font-size: 15px; letter-spacing: 2.8px; font-weight: 600; }
-  .brand span { font-size: 11px; color: var(--faint); letter-spacing: 1.6px; margin-left: 3px; }
-  header nav { margin-left: auto; display: flex; align-items: center; gap: 32px; }
-  header nav a { font-size: 13.5px; color: #4c525b; text-decoration: none; }
-  header .sep { width: 1px; height: 16px; background: var(--line); }
-  .admin {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 12.5px; color: #5a6170; border: 1px solid var(--line);
-    border-radius: 7px; padding: 7px 13px; background: #fff;
-  }
-  .admin svg { width: 13px; height: 13px; stroke: #7c8393; fill: none; stroke-width: 1.7; }
+      header {
+        height: 74px;
+        display: flex;
+        align-items: center;
+        padding: 0 68px;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+      .mark {
+        width: 25px;
+        height: 25px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px;
+      }
+      .mark i {
+        border-radius: 3px;
+        background: #d5dae9;
+      }
+      .mark i:nth-child(1) {
+        background: var(--brand);
+      }
+      .mark i:nth-child(4) {
+        background: #9fb0f2;
+      }
+      .brand b {
+        font-size: 15px;
+        letter-spacing: 2.8px;
+        font-weight: 600;
+      }
+      .brand span {
+        font-size: 11px;
+        color: var(--faint);
+        letter-spacing: 1.6px;
+        margin-left: 3px;
+      }
+      header nav {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 32px;
+      }
+      header nav a {
+        font-size: 13.5px;
+        color: #4c525b;
+        text-decoration: none;
+      }
+      header .sep {
+        width: 1px;
+        height: 16px;
+        background: var(--line);
+      }
+      .admin {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        color: #5a6170;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 7px 13px;
+        background: #fff;
+      }
+      .admin svg {
+        width: 13px;
+        height: 13px;
+        stroke: #7c8393;
+        fill: none;
+        stroke-width: 1.7;
+      }
 
-  .hero {
-    padding: 62px 68px 44px;
-    background: linear-gradient(175deg, #f2f5fd 0%, #fbfbfc 72%);
-    display: flex; align-items: flex-start; gap: 96px;
-  }
-  .hero .left { width: 720px; flex: 0 0 720px; }
-  .eyebrow { font-size: 11.5px; color: var(--brand); letter-spacing: 3px; }
-  .hero h1 { font-size: 43px; line-height: 1.3; font-weight: 600; letter-spacing: -0.8px; margin-top: 17px; }
-  .hero h1 em { font-style: normal; color: var(--brand); }
-  .hero p.lead { font-size: 14.5px; line-height: 1.98; color: var(--body); margin-top: 19px; max-width: 630px; }
-  .actions { display: flex; gap: 12px; margin-top: 29px; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px;
-    border-radius: 8px; padding: 11px 20px; text-decoration: none;
-  }
-  .btn.primary { background: var(--brand); color: #fff; }
-  .btn.ghost { border: 1px solid var(--line); color: #3c434e; background: #fff; }
-  .btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+      .hero {
+        padding: 62px 68px 44px;
+        background: linear-gradient(175deg, #f2f5fd 0%, #fbfbfc 72%);
+        display: flex;
+        align-items: flex-start;
+        gap: 96px;
+      }
+      .hero .left {
+        width: 720px;
+        flex: 0 0 720px;
+      }
+      .eyebrow {
+        font-size: 11.5px;
+        color: var(--brand);
+        letter-spacing: 3px;
+      }
+      .hero h1 {
+        font-size: 43px;
+        line-height: 1.3;
+        font-weight: 600;
+        letter-spacing: -0.8px;
+        margin-top: 17px;
+      }
+      .hero h1 em {
+        font-style: normal;
+        color: var(--brand);
+      }
+      .hero p.lead {
+        font-size: 14.5px;
+        line-height: 1.98;
+        color: var(--body);
+        margin-top: 19px;
+        max-width: 630px;
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 29px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13.5px;
+        border-radius: 8px;
+        padding: 11px 20px;
+        text-decoration: none;
+      }
+      .btn.primary {
+        background: var(--brand);
+        color: #fff;
+      }
+      .btn.ghost {
+        border: 1px solid var(--line);
+        color: #3c434e;
+        background: #fff;
+      }
+      .btn svg {
+        width: 14px;
+        height: 14px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+      }
 
-  .status {
-    flex: 1; background: #fff; border: 1px solid var(--line);
-    border-radius: 12px; padding: 18px 22px 12px; margin-top: 6px;
-    box-shadow: 0 1px 3px rgba(24,32,60,.03);
-  }
-  .status .head { display: flex; align-items: center; font-size: 12px; color: var(--muted); padding-bottom: 4px; }
-  .status .head b { margin-left: auto; font-size: 11.5px; color: var(--ok); font-weight: 600; }
-  .status .row { display: flex; align-items: center; gap: 9px; padding: 9.5px 0; border-bottom: 1px solid var(--line-soft); }
-  .status .row:last-of-type { border-bottom: none; }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(47,158,110,.12); flex: 0 0 6px; }
-  .status .host { font-size: 12.5px; color: #2b313a; }
-  .status .ms { margin-left: auto; font-size: 11.5px; color: var(--faint); }
-  .status .foot { font-size: 11px; color: var(--faint); padding: 9px 0 4px; border-top: 1px solid var(--line-soft); }
+      .status {
+        flex: 1;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 18px 22px 12px;
+        margin-top: 6px;
+        box-shadow: 0 1px 3px rgba(24, 32, 60, 0.03);
+      }
+      .status .head {
+        display: flex;
+        align-items: center;
+        font-size: 12px;
+        color: var(--muted);
+        padding-bottom: 4px;
+      }
+      .status .head b {
+        margin-left: auto;
+        font-size: 11.5px;
+        color: var(--ok);
+        font-weight: 600;
+      }
+      .status .row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 9.5px 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+      .status .row:last-of-type {
+        border-bottom: none;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ok);
+        box-shadow: 0 0 0 3px rgba(47, 158, 110, 0.12);
+        flex: 0 0 6px;
+      }
+      .status .host {
+        font-size: 12.5px;
+        color: #2b313a;
+      }
+      .status .ms {
+        margin-left: auto;
+        font-size: 11.5px;
+        color: var(--faint);
+      }
+      .status .foot {
+        font-size: 11px;
+        color: var(--faint);
+        padding: 9px 0 4px;
+        border-top: 1px solid var(--line-soft);
+      }
 
-  section.sites { padding: 2px 68px 0; }
-  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 19px; }
-  .sec-head h2 { font-size: 19px; font-weight: 600; letter-spacing: -0.2px; }
-  .sec-head span.sub { font-size: 12.5px; color: var(--faint); }
-  .sec-head .link { margin-left: auto; font-size: 12.5px; color: var(--brand); }
+      section.sites {
+        padding: 2px 68px 0;
+      }
+      .sec-head {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        margin-bottom: 19px;
+      }
+      .sec-head h2 {
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: -0.2px;
+      }
+      .sec-head span.sub {
+        font-size: 12.5px;
+        color: var(--faint);
+      }
+      .sec-head .link {
+        margin-left: auto;
+        font-size: 12.5px;
+        color: var(--brand);
+      }
 
-  .cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
-  .card {
-    grid-column: span 2; background: #fff; border: 1px solid var(--line); border-radius: 12px;
-    padding: 21px 21px 16px; display: flex; flex-direction: column; min-height: 164px;
-  }
-  .card.wide { grid-column: span 3; }
-  .card .top { display: flex; align-items: center; gap: 11px; }
-  .ico { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: 0 0 34px; }
-  .ico svg { width: 17px; height: 17px; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .ico.c1 { background: #eef1fd; } .ico.c1 svg { stroke: var(--brand); }
-  .ico.c2 { background: #e7f5f3; } .ico.c2 svg { stroke: var(--teal); }
-  .ico.c3 { background: #fbf2e0; } .ico.c3 svg { stroke: var(--amber); }
-  .ico.c4 { background: #fceded; } .ico.c4 svg { stroke: var(--red); }
-  .ico.c5 { background: #f0edfb; } .ico.c5 svg { stroke: var(--violet); }
-  .card h3 { font-size: 15px; font-weight: 600; }
-  .card .host { font-size: 11.5px; color: var(--faint); margin-top: 3px; }
-  .card .desc { font-size: 12.5px; line-height: 1.85; color: var(--body); margin-top: 14px; }
-  .card .meta { margin-top: auto; padding-top: 14px; display: flex; align-items: center; font-size: 11.5px; color: var(--faint); }
-  .card .meta b { font-weight: 500; color: #6d7480; }
-  .card .meta .sep-d { margin: 0 6px; color: #dfe2e9; }
-  .card .go { margin-left: auto; width: 25px; height: 25px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; }
-  .card .go svg { width: 11px; height: 11px; stroke: #6d7480; fill: none; stroke-width: 2; }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 16px;
+      }
+      .card {
+        grid-column: span 2;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 21px 21px 16px;
+        display: flex;
+        flex-direction: column;
+        min-height: 164px;
+      }
+      .card.wide {
+        grid-column: span 3;
+      }
+      .card .top {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+      .ico {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 34px;
+      }
+      .ico svg {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ico.c1 {
+        background: #eef1fd;
+      }
+      .ico.c1 svg {
+        stroke: var(--brand);
+      }
+      .ico.c2 {
+        background: #e7f5f3;
+      }
+      .ico.c2 svg {
+        stroke: var(--teal);
+      }
+      .ico.c3 {
+        background: #fbf2e0;
+      }
+      .ico.c3 svg {
+        stroke: var(--amber);
+      }
+      .ico.c4 {
+        background: #fceded;
+      }
+      .ico.c4 svg {
+        stroke: var(--red);
+      }
+      .ico.c5 {
+        background: #f0edfb;
+      }
+      .ico.c5 svg {
+        stroke: var(--violet);
+      }
+      .card h3 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .card .host {
+        font-size: 11.5px;
+        color: var(--faint);
+        margin-top: 3px;
+      }
+      .card .desc {
+        font-size: 12.5px;
+        line-height: 1.85;
+        color: var(--body);
+        margin-top: 14px;
+      }
+      .card .meta {
+        margin-top: auto;
+        padding-top: 14px;
+        display: flex;
+        align-items: center;
+        font-size: 11.5px;
+        color: var(--faint);
+      }
+      .card .meta b {
+        font-weight: 500;
+        color: #6d7480;
+      }
+      .card .meta .sep-d {
+        margin: 0 6px;
+        color: #dfe2e9;
+      }
+      .card .go {
+        margin-left: auto;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        display: grid;
+        place-items: center;
+      }
+      .card .go svg {
+        width: 11px;
+        height: 11px;
+        stroke: #6d7480;
+        fill: none;
+        stroke-width: 2;
+      }
 
-  section.feed { padding: 40px 68px 0; display: grid; grid-template-columns: 640px 1fr; gap: 96px; }
-  .list .item { display: flex; align-items: baseline; gap: 15px; padding: 12.5px 0; border-bottom: 1px solid var(--line-soft); }
-  .list .item:first-child { padding-top: 4px; }
-  .item .date { font-size: 11.5px; color: var(--faint); width: 40px; flex: 0 0 40px; }
-  .item .title { font-size: 13.5px; color: #23282f; }
-  .item .tag { margin-left: auto; font-size: 10.5px; border-radius: 4px; padding: 2px 7px; }
-  .tag.blog { color: var(--brand); background: #eef1fd; }
-  .tag.lib { color: var(--teal); background: #e7f5f3; }
+      section.feed {
+        padding: 40px 68px 0;
+        display: grid;
+        grid-template-columns: 640px 1fr;
+        gap: 96px;
+      }
+      .list .item {
+        display: flex;
+        align-items: baseline;
+        gap: 15px;
+        padding: 12.5px 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+      .list .item:first-child {
+        padding-top: 4px;
+      }
+      .item .date {
+        font-size: 11.5px;
+        color: var(--faint);
+        width: 40px;
+        flex: 0 0 40px;
+      }
+      .item .title {
+        font-size: 13.5px;
+        color: #23282f;
+      }
+      .item .tag {
+        margin-left: auto;
+        font-size: 10.5px;
+        border-radius: 4px;
+        padding: 2px 7px;
+      }
+      .tag.blog {
+        color: var(--brand);
+        background: #eef1fd;
+      }
+      .tag.lib {
+        color: var(--teal);
+        background: #e7f5f3;
+      }
 
-  .repo { padding: 13px 0; border-bottom: 1px solid var(--line-soft); }
-  .repo:first-child { padding-top: 4px; }
-  .repo .n { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: #23282f; }
-  .repo .n em { font-style: normal; font-size: 10.5px; color: #9aa1ac; border: 1px solid #e3e6ec; border-radius: 3px; padding: 1px 5px; }
-  .repo .d { font-size: 12.5px; color: var(--body); margin-top: 5px; }
-  .repo .m { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--faint); margin-top: 6px; }
-  .repo .m i { width: 7px; height: 7px; border-radius: 50%; }
+      .repo {
+        padding: 13px 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+      .repo:first-child {
+        padding-top: 4px;
+      }
+      .repo .n {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13.5px;
+        color: #23282f;
+      }
+      .repo .n em {
+        font-style: normal;
+        font-size: 10.5px;
+        color: #9aa1ac;
+        border: 1px solid #e3e6ec;
+        border-radius: 3px;
+        padding: 1px 5px;
+      }
+      .repo .d {
+        font-size: 12.5px;
+        color: var(--body);
+        margin-top: 5px;
+      }
+      .repo .m {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--faint);
+        margin-top: 6px;
+      }
+      .repo .m i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
 
-  footer {
-    margin-top: 36px; padding: 22px 68px; border-top: 1px solid var(--line);
-    display: flex; align-items: center; font-size: 11.5px; color: var(--faint);
-  }
-  footer .sep { width: 1px; height: 12px; background: var(--line); margin: 0 13px; }
-  footer .right { margin-left: auto; }
-</style>
-</head>
-<body>
-<header>
-  <div class="brand">
-    <div class="mark"><i></i><i></i><i></i><i></i></div>
-    <b>GUOHV</b><span>COM</span>
-  </div>
-  <nav>
-    <a href="#">博客</a>
-    <a href="#">图书馆</a>
-    <a href="#">蜂巢</a>
-    <a href="#">PDF</a>
-    <a href="#">SnapHv</a>
-    <span class="sep"></span>
-    <a class="admin" href="#">
-      <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-      管理入口
-    </a>
-  </nav>
-</header>
-
-<div class="hero">
-  <div class="left">
-    <div class="eyebrow">个 人 站 群</div>
-    <h1>把学到的东西，<br />认真<em>存下来</em>。</h1>
-    <p class="lead">这里放着我的博客、图书馆，还有三个自己写的工具：授权签发、PDF 编辑、截图取词。同一个域名下五件事，各干各的，互不打扰。全部跑在 Cloudflare 的边缘网络上，代码开源在 GitHub。</p>
-    <div class="actions">
-      <a class="btn primary" href="#">
-        <svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4Z"/><path d="M20 5h-7a3 3 0 0 0-3 3v11a3 3 0 0 1 3-3h7Z"/></svg>
-        去博客看看
-      </a>
-      <a class="btn ghost" href="#">
-        <svg viewBox="0 0 24 24"><path d="M9 19c-4 1.2-4-2.1-6-2.6m12 5.2v-3.6a3.3 3.3 0 0 0-.9-2.5c3-.3 5.9-1.5 5.9-6.5a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5s-1.2-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 1.7 5.3 2 5.3 2a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 3.8 9c0 5 2.9 6.2 5.9 6.5a3.3 3.3 0 0 0-.9 2.5V21"/></svg>
-        GitHub
-      </a>
-    </div>
-  </div>
-
-  <div class="status">
-    <div class="head">站群状态<b>全部正常</b></div>
-    <div class="row"><span class="dot"></span><span class="host mono">blog.guohv.com</span><span class="ms num">96 ms</span></div>
-    <div class="row"><span class="dot"></span><span class="host mono">library.guohv.com</span><span class="ms num">88 ms</span></div>
-    <div class="row"><span class="dot"></span><span class="host mono">beehive.guohv.com</span><span class="ms num">212 ms</span></div>
-    <div class="row"><span class="dot"></span><span class="host mono">pdf.guohv.com</span><span class="ms num">104 ms</span></div>
-    <div class="row"><span class="dot"></span><span class="host mono">snap.guohv.com</span><span class="ms num">91 ms</span></div>
-    <div class="foot">每 5 分钟检查一次 · 2 分钟前</div>
-  </div>
-</div>
-
-<section class="sites">
-  <div class="sec-head">
-    <h2>站点</h2>
-    <span class="sub">五个子域，各干一件事</span>
-    <span class="link">全部开源 →</span>
-  </div>
-  <div class="cards">
-    <div class="card">
-      <div class="top">
-        <span class="ico c1"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4Z"/><path d="M20 5h-7a3 3 0 0 0-3 3v11a3 3 0 0 1 3-3h7Z"/></svg></span>
-        <div><h3>博客</h3><div class="host mono">blog.guohv.com</div></div>
+      footer {
+        margin-top: 36px;
+        padding: 22px 68px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        font-size: 11.5px;
+        color: var(--faint);
+      }
+      footer .sep {
+        width: 1px;
+        height: 12px;
+        background: var(--line);
+        margin: 0 13px;
+      }
+      footer .right {
+        margin-left: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <div class="mark"><i></i><i></i><i></i><i></i></div>
+        <b>GUOHV</b><span>COM</span>
       </div>
-      <p class="desc">工程笔记和踩坑记录。Markdown 写，构建成静态页，读完就归档。</p>
-      <div class="meta"><b>41 篇</b><span class="sep-d">·</span>12-14 更新<span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-    </div>
+      <nav>
+        <a href="#">博客</a>
+        <a href="#">图书馆</a>
+        <a href="#">蜂巢</a>
+        <a href="#">PDF</a>
+        <a href="#">SnapHv</a>
+        <span class="sep"></span>
+        <a class="admin" href="#">
+          <svg viewBox="0 0 24 24">
+            <rect x="4" y="10" width="16" height="10" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+          </svg>
+          管理入口
+        </a>
+      </nav>
+    </header>
 
-    <div class="card">
-      <div class="top">
-        <span class="ico c2"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m17.2 5.6 3 14"/></svg></span>
-        <div><h3>图书馆</h3><div class="host mono">library.guohv.com</div></div>
+    <div class="hero">
+      <div class="left">
+        <div class="eyebrow">个 人 站 群</div>
+        <h1>把脑子里的东西，<br />认真<em>存下来</em>。</h1>
+        <p class="lead">这里放着我的博客、图书馆，还有几个自己写的软件：丰巢授权、通元PDF、鳄龟截图。</p>
+        <div class="actions">
+          <a class="btn primary" href="#">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4Z" />
+              <path d="M20 5h-7a3 3 0 0 0-3 3v11a3 3 0 0 1 3-3h7Z" />
+            </svg>
+            去博客看看
+          </a>
+          <a class="btn ghost" href="#">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M9 19c-4 1.2-4-2.1-6-2.6m12 5.2v-3.6a3.3 3.3 0 0 0-.9-2.5c3-.3 5.9-1.5 5.9-6.5a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5s-1.2-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 1.7 5.3 2 5.3 2a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 3.8 9c0 5 2.9 6.2 5.9 6.5a3.3 3.3 0 0 0-.9 2.5V21"
+              />
+            </svg>
+            GitHub
+          </a>
+        </div>
       </div>
-      <p class="desc">开放馆是自己写的书，珍藏馆按类收着值得留下的资料。免登录。</p>
-      <div class="meta"><b>12 本书</b><span class="sep-d">·</span>104 条资料<span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-    </div>
 
-    <div class="card">
-      <div class="top">
-        <span class="ico c3"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v6c0 4.4 3.4 7.4 8 8 4.6-.6 8-3.6 8-8V7Z"/><path d="m9.4 12 1.9 1.9L15 10"/></svg></span>
-        <div><h3>蜂巢授权</h3><div class="host mono">beehive.guohv.com</div></div>
+      <div class="status">
+        <div class="head">站群状态<b>全部正常</b></div>
+        <div class="row">
+          <span class="dot"></span><span class="host mono">blog.guohv.com</span><span class="ms num">96 ms</span>
+        </div>
+        <div class="row">
+          <span class="dot"></span><span class="host mono">library.guohv.com</span><span class="ms num">88 ms</span>
+        </div>
+        <div class="row">
+          <span class="dot"></span><span class="host mono">beehive.guohv.com</span><span class="ms num">212 ms</span>
+        </div>
+        <div class="row">
+          <span class="dot"></span><span class="host mono">pdf.guohv.com</span><span class="ms num">104 ms</span>
+        </div>
+        <div class="row">
+          <span class="dot"></span><span class="host mono">snap.guohv.com</span><span class="ms num">91 ms</span>
+        </div>
+        <div class="foot">每 5 分钟检查一次 · 2 分钟前</div>
       </div>
-      <p class="desc">给开源软件签发授权文件。机器指纹绑定，RSA 签名，登录可用。</p>
-      <div class="meta"><b>7 个项目</b><span class="sep-d">·</span>需登录<span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
     </div>
 
-    <div class="card wide">
-      <div class="top">
-        <span class="ico c4"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M8.5 14h7M8.5 17h4"/></svg></span>
-        <div><h3>PDF 工坊</h3><div class="host mono">pdf.guohv.com</div></div>
+    <section class="sites">
+      <div class="sec-head">
+        <h2>站点</h2>
+        <span class="sub">五个子域，各干一件事</span>
+        <span class="link">全部开源 →</span>
       </div>
-      <p class="desc">浏览器里能直接改字的 PDF 编辑器，数据不出内网，可 Docker 自托管。合并拆分、页面操作、注释盖章、加密还原，三十多项工具放在一个编辑器里，而不是一页一个工具柜。</p>
-      <div class="meta"><b>EditHv-PDF</b><span class="sep-d">·</span>MIT<span class="sep-d">·</span>M2 编辑期内测<span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-    </div>
+      <div class="cards">
+        <div class="card">
+          <div class="top">
+            <span class="ico c1"
+              ><svg viewBox="0 0 24 24">
+                <path d="M4 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4Z" />
+                <path d="M20 5h-7a3 3 0 0 0-3 3v11a3 3 0 0 1 3-3h7Z" /></svg
+            ></span>
+            <div>
+              <h3>博客</h3>
+              <div class="host mono">blog.guohv.com</div>
+            </div>
+          </div>
+          <p class="desc">工程笔记和踩坑记录。Markdown 写，构建成静态页，读完就归档。</p>
+          <div class="meta">
+            <b>41 篇</b><span class="sep-d">·</span>12-14 更新<span class="go"
+              ><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></span>
+          </div>
+        </div>
 
-    <div class="card wide">
-      <div class="top">
-        <span class="ico c5"><svg viewBox="0 0 24 24"><path d="M4 8V5.6A1.6 1.6 0 0 1 5.6 4H8M16 4h2.4A1.6 1.6 0 0 1 20 5.6V8M20 16v2.4a1.6 1.6 0 0 1-1.6 1.6H16M8 20H5.6A1.6 1.6 0 0 1 4 18.4V16"/><circle cx="12" cy="12" r="2.6"/></svg></span>
-        <div><h3>SnapHv</h3><div class="host mono">snap.guohv.com</div></div>
+        <div class="card">
+          <div class="top">
+            <span class="ico c2"
+              ><svg viewBox="0 0 24 24">
+                <path d="M4 4h4v16H4zM10 4h4v16h-4z" />
+                <path d="m17.2 5.6 3 14" /></svg
+            ></span>
+            <div>
+              <h3>图书馆</h3>
+              <div class="host mono">library.guohv.com</div>
+            </div>
+          </div>
+          <p class="desc">开放馆是自己写的书，珍藏馆按类收着值得留下的资料。免登录。</p>
+          <div class="meta">
+            <b>12 本书</b><span class="sep-d">·</span>104 条资料<span class="go"
+              ><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="top">
+            <span class="ico c3"
+              ><svg viewBox="0 0 24 24">
+                <path d="M12 3 4 7v6c0 4.4 3.4 7.4 8 8 4.6-.6 8-3.6 8-8V7Z" />
+                <path d="m9.4 12 1.9 1.9L15 10" /></svg
+            ></span>
+            <div>
+              <h3>蜂巢授权</h3>
+              <div class="host mono">beehive.guohv.com</div>
+            </div>
+          </div>
+          <p class="desc">给开源软件签发授权文件。机器指纹绑定，RSA 签名，登录可用。</p>
+          <div class="meta">
+            <b>7 个项目</b><span class="sep-d">·</span>需登录<span class="go"
+              ><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></span>
+          </div>
+        </div>
+
+        <div class="card wide">
+          <div class="top">
+            <span class="ico c4"
+              ><svg viewBox="0 0 24 24">
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
+                <path d="M14 3v5h5" />
+                <path d="M8.5 14h7M8.5 17h4" /></svg
+            ></span>
+            <div>
+              <h3>PDF 工坊</h3>
+              <div class="host mono">pdf.guohv.com</div>
+            </div>
+          </div>
+          <p class="desc">
+            浏览器里能直接改字的 PDF 编辑器，数据不出内网，可 Docker
+            自托管。合并拆分、页面操作、注释盖章、加密还原，三十多项工具放在一个编辑器里，而不是一页一个工具柜。
+          </p>
+          <div class="meta">
+            <b>EditHv-PDF</b><span class="sep-d">·</span>MIT<span class="sep-d">·</span>M2 编辑期内测<span class="go"
+              ><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></span>
+          </div>
+        </div>
+
+        <div class="card wide">
+          <div class="top">
+            <span class="ico c5"
+              ><svg viewBox="0 0 24 24">
+                <path
+                  d="M4 8V5.6A1.6 1.6 0 0 1 5.6 4H8M16 4h2.4A1.6 1.6 0 0 1 20 5.6V8M20 16v2.4a1.6 1.6 0 0 1-1.6 1.6H16M8 20H5.6A1.6 1.6 0 0 1 4 18.4V16"
+                />
+                <circle cx="12" cy="12" r="2.6" /></svg
+            ></span>
+            <div>
+              <h3>SnapHv</h3>
+              <div class="host mono">snap.guohv.com</div>
+            </div>
+          </div>
+          <p class="desc">
+            截图之后的那一步：标注、取词、翻译、归档。标注是对象不是像素，随时能改；翻译走本地或你自己的模型，截图不出这台电脑。零服务器、免注册，安装版与便携版同发。
+          </p>
+          <div class="meta">
+            <b>v0.4.2</b><span class="sep-d">·</span>Windows / macOS / Linux<span class="sep-d">·</span>MIT<span
+              class="go"
+              ><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></span>
+          </div>
+        </div>
       </div>
-      <p class="desc">截图之后的那一步：标注、取词、翻译、归档。标注是对象不是像素，随时能改；翻译走本地或你自己的模型，截图不出这台电脑。零服务器、免注册，安装版与便携版同发。</p>
-      <div class="meta"><b>v0.4.2</b><span class="sep-d">·</span>Windows / macOS / Linux<span class="sep-d">·</span>MIT<span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<section class="feed">
-  <div>
-    <div class="sec-head"><h2>最近更新</h2><span class="sub">博客与图书馆</span><span class="link">查看全部 →</span></div>
-    <div class="list">
-      <div class="item"><span class="date num">12-14</span><span class="title">在 Workers 上搭一套静态站点：构建、缓存与回滚</span><span class="tag blog">博客</span></div>
-      <div class="item"><span class="date num">12-12</span><span class="title">珍藏馆新增：FDA 21 CFR Part 11 原文与逐条对照</span><span class="tag lib">图书馆</span></div>
-      <div class="item"><span class="date num">12-09</span><span class="title">一份 SQL，两个数据库：D1 与 node:sqlite 的适配</span><span class="tag blog">博客</span></div>
-      <div class="item"><span class="date num">12-06</span><span class="title">珍藏馆新增：TiDB 设计文档合集</span><span class="tag lib">图书馆</span></div>
-      <div class="item"><span class="date num">12-03</span><span class="title">PDF 内容流改字：从字符盒到重新定位</span><span class="tag blog">博客</span></div>
-    </div>
-  </div>
+    <section class="feed">
+      <div>
+        <div class="sec-head">
+          <h2>最近更新</h2>
+          <span class="sub">博客与图书馆</span><span class="link">查看全部 →</span>
+        </div>
+        <div class="list">
+          <div class="item">
+            <span class="date num">12-14</span><span class="title">在 Workers 上搭一套静态站点：构建、缓存与回滚</span
+            ><span class="tag blog">博客</span>
+          </div>
+          <div class="item">
+            <span class="date num">12-12</span><span class="title">珍藏馆新增：FDA 21 CFR Part 11 原文与逐条对照</span
+            ><span class="tag lib">图书馆</span>
+          </div>
+          <div class="item">
+            <span class="date num">12-09</span><span class="title">一份 SQL，两个数据库：D1 与 node:sqlite 的适配</span
+            ><span class="tag blog">博客</span>
+          </div>
+          <div class="item">
+            <span class="date num">12-06</span><span class="title">珍藏馆新增：TiDB 设计文档合集</span
+            ><span class="tag lib">图书馆</span>
+          </div>
+          <div class="item">
+            <span class="date num">12-03</span><span class="title">PDF 内容流改字：从字符盒到重新定位</span
+            ><span class="tag blog">博客</span>
+          </div>
+        </div>
+      </div>
 
-  <div>
-    <div class="sec-head"><h2>开源</h2><span class="sub">GitHub</span></div>
-    <div class="repo">
-      <div class="n">GuohvLiu / HvBlog <em>Public</em></div>
-      <div class="d">Vue 3 + Vite，Markdown 写文章，交给 Workers 发。</div>
-      <div class="m"><i style="background:#41b883"></i>Vue<span style="margin-left:10px">12-14 提交</span></div>
-    </div>
-    <div class="repo">
-      <div class="n">GuohvLiu / Library <em>Public</em></div>
-      <div class="d">纯静态的个人图书馆，构建期把 Markdown 编译成 JSON。</div>
-      <div class="m"><i style="background:#41b883"></i>Vue<span style="margin-left:10px">12-14 提交</span></div>
-    </div>
-    <div class="repo">
-      <div class="n">GuohvLiu / Beehive <em>Public</em></div>
-      <div class="d">Hono + D1，授权签发平台，前端 Element Plus。</div>
-      <div class="m"><i style="background:#e34f26"></i>TypeScript<span style="margin-left:10px">12-15 提交</span></div>
-    </div>
-    <div class="repo">
-      <div class="n">GuohvLiu / EditHv-PDF <em>Public</em></div>
-      <div class="d">Vue 3 + Node，浏览器里能改字的 PDF 编辑器。</div>
-      <div class="m"><i style="background:#e34f26"></i>TypeScript<span style="margin-left:10px">12-14 提交</span></div>
-    </div>
-    <div class="repo" style="border-bottom:none">
-      <div class="n">GuohvLiu / SnapHv <em>Public</em></div>
-      <div class="d">Tauri + Vue，标注可编辑、翻译走本地的截图工具。</div>
-      <div class="m"><i style="background:#ffc131"></i>Rust / Vue<span style="margin-left:10px">12-14 提交</span></div>
-    </div>
-  </div>
-</section>
+      <div>
+        <div class="sec-head">
+          <h2>开源</h2>
+          <span class="sub">GitHub</span>
+        </div>
+        <div class="repo">
+          <div class="n">GuohvLiu / HvBlog <em>Public</em></div>
+          <div class="d">Vue 3 + Vite，Markdown 写文章，交给 Workers 发。</div>
+          <div class="m"><i style="background: #41b883"></i>Vue<span style="margin-left: 10px">12-14 提交</span></div>
+        </div>
+        <div class="repo">
+          <div class="n">GuohvLiu / Library <em>Public</em></div>
+          <div class="d">纯静态的个人图书馆，构建期把 Markdown 编译成 JSON。</div>
+          <div class="m"><i style="background: #41b883"></i>Vue<span style="margin-left: 10px">12-14 提交</span></div>
+        </div>
+        <div class="repo">
+          <div class="n">GuohvLiu / Beehive <em>Public</em></div>
+          <div class="d">Hono + D1，授权签发平台，前端 Element Plus。</div>
+          <div class="m">
+            <i style="background: #e34f26"></i>TypeScript<span style="margin-left: 10px">12-15 提交</span>
+          </div>
+        </div>
+        <div class="repo">
+          <div class="n">GuohvLiu / EditHv-PDF <em>Public</em></div>
+          <div class="d">Vue 3 + Node，浏览器里能改字的 PDF 编辑器。</div>
+          <div class="m">
+            <i style="background: #e34f26"></i>TypeScript<span style="margin-left: 10px">12-14 提交</span>
+          </div>
+        </div>
+        <div class="repo" style="border-bottom: none">
+          <div class="n">GuohvLiu / SnapHv <em>Public</em></div>
+          <div class="d">Tauri + Vue，标注可编辑、翻译走本地的截图工具。</div>
+          <div class="m">
+            <i style="background: #ffc131"></i>Rust / Vue<span style="margin-left: 10px">12-14 提交</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<footer>
-  <span>© 2026 guohv.com</span>
-  <span class="sep"></span>
-  <span>liu@guohv.com</span>
-  <span class="sep"></span>
-  <span>GitHub</span>
-  <span class="right">跑在 Cloudflare Workers 上</span>
-</footer>
-</body>
+    <footer>
+      <span>© 2026 guohv.com</span>
+      <span class="sep"></span>
+      <span>liu@guohv.com</span>
+      <span class="sep"></span>
+      <span>GitHub</span>
+      <span class="right">跑在 Cloudflare Workers 上</span>
+    </footer>
+  </body>
 </html>
-
-
-

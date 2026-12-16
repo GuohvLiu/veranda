@@ -1,0 +1,378 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import BaseCard from "@shared/components/BaseCard.vue";
+import DataTable from "@shared/components/DataTable.vue";
+import KpiCard from "@shared/components/KpiCard.vue";
+import MeterBar from "@shared/components/MeterBar.vue";
+import StatusPill from "@shared/components/StatusPill.vue";
+import TrendChart from "../components/TrendChart.vue";
+import { useApi } from "../composables/useApi";
+import { sites } from "../config";
+import { text } from "../config/text";
+import { fmtAgo, fmtClock, fmtCount, fmtPct, fmtWhen } from "../utils/format";
+import type { Overview, QuotaRow, SiteRow } from "@shared/api";
+
+const { data, loading, error } = useApi<Overview>("/api/overview");
+
+const columns = [
+  { key: "host", label: text.overview.table.site, align: "left" as const },
+  { key: "requests", label: text.overview.table.requests },
+  { key: "errorRate", label: text.overview.table.errorRate },
+  { key: "p95", label: text.overview.table.p95 },
+  { key: "status", label: text.overview.table.status }
+];
+
+// 判状态就两条线：错误率过千分之三、P95 过 200 毫秒
+const tone = (row: SiteRow) => (row.errorRate > 0.003 || row.p95 > 200 ? "warn" : "ok");
+
+const rows = computed(() =>
+  (data.value?.sites ?? []).map((r) => ({
+    id: r.id,
+    host: sites.find((s) => s.id === r.id)?.host ?? r.id,
+    requests: fmtCount(r.requests),
+    errorRate: fmtPct(r.errorRate),
+    p95: `${r.p95} ${text.common.ms}`,
+    status: tone(r),
+    statusLabel: tone(r) === "ok" ? text.overview.status.ok : text.overview.status.warn
+  }))
+);
+
+const usedPct = (q: QuotaRow) => (q.limit ? (q.used / q.limit) * 100 : 0);
+
+const barTone = (q: QuotaRow) => (usedPct(q) >= 100 ? "red" : usedPct(q) >= 80 ? "amber" : "brand");
+</script>
+
+<template>
+  <p v-if="loading" class="state">{{ text.common.loading }}</p>
+  <p v-else-if="error" class="state">{{ text.common.failed }}</p>
+
+  <template v-else-if="data">
+    <div class="lead">
+      <span class="range">{{ text.overview.range }}</span>
+      <StatusPill :label="text.overview.online(sites.length)" tone="ok" />
+    </div>
+
+    <div class="kpis">
+      <KpiCard
+        :label="text.overview.kpi.requests"
+        :value="fmtCount(data.totals.requests)"
+        :note="text.overview.kpi.since(fmtClock(data.at))"
+        :delta="text.overview.move(data.totals.moves.requests, text.overview.kpi.vsYesterday)"
+        tone="up"
+      />
+      <KpiCard
+        :label="text.overview.kpi.traffic"
+        :value="data.totals.traffic"
+        :unit="'GB'"
+        :note="text.overview.kpi.noDownload"
+        :delta="text.overview.kpi.cacheHit(fmtPct(data.totals.cacheHit, 1))"
+        tone="flat"
+      />
+      <KpiCard
+        :label="text.overview.kpi.errorRate"
+        :value="(data.totals.errorRate * 100).toFixed(2)"
+        :unit="'%'"
+        :note="text.overview.kpi.fiveAndFour"
+        :delta="text.overview.move(data.totals.moves.errorRate, text.overview.kpi.weekLow)"
+        tone="up"
+      />
+      <KpiCard
+        :label="text.overview.kpi.p95"
+        :value="data.totals.p95"
+        :unit="text.common.ms"
+        :note="text.overview.kpi.edge"
+        :delta="text.overview.move(data.totals.moves.p95, text.overview.kpi.slowerAt('beehive'))"
+        tone="down"
+      />
+    </div>
+
+    <div class="grid">
+      <BaseCard>
+        <div class="head">
+          <h2>{{ text.overview.trend.title }}</h2>
+          <span class="sub">{{ text.overview.trend.sub }}</span>
+          <div class="legend">
+            <span v-for="s in sites" :key="s.id">
+              <i :style="{ background: `var(--site-${s.id})` }"></i>{{ s.short }}
+            </span>
+          </div>
+        </div>
+
+        <TrendChart :dates="data.dates" :series="data.trend" />
+
+        <DataTable :columns="columns" :rows="rows" class="tbl">
+          <template #host="{ row }">
+            <span class="cell"> <i :style="{ background: `var(--site-${row.id})` }"></i>{{ row.host }} </span>
+          </template>
+          <template #status="{ row }">
+            <StatusPill :label="String(row.statusLabel)" :tone="row.status as 'ok' | 'warn'" />
+          </template>
+        </DataTable>
+      </BaseCard>
+
+      <BaseCard>
+        <div class="head">
+          <h2>{{ text.overview.quota.title }}</h2>
+          <span class="sub">{{ text.overview.quota.range }}</span>
+        </div>
+
+        <div v-for="q in data.quotas" :key="q.key" class="quota">
+          <div class="q-top">
+            <span>{{ text.overview.quota.name(q.key) }}</span>
+            <span class="num">{{ fmtCount(q.used) }} / {{ fmtCount(q.limit) }} {{ q.unit }}</span>
+          </div>
+          <MeterBar :value="usedPct(q)" :tone="barTone(q)" />
+        </div>
+
+        <p class="note">{{ text.overview.quota.note }}</p>
+
+        <p class="forecast-title">{{ text.overview.quota.forecast }}</p>
+        <div v-for="f in data.forecasts" :key="f.key" class="forecast">
+          <span>{{ text.overview.quota.name(f.key) }}</span>
+          <b :class="f.tone">{{ f.text }}</b>
+        </div>
+      </BaseCard>
+    </div>
+
+    <div class="grid">
+      <BaseCard>
+        <div class="head">
+          <h2>{{ text.overview.alerts.title }}</h2>
+          <span class="sub">{{ text.overview.alerts.sub }}</span>
+          <span class="count">{{ text.overview.alerts.count(data.alerts.length) }}</span>
+        </div>
+
+        <ul class="alerts">
+          <li v-for="(a, i) in data.alerts" :key="i">
+            <span class="tag">{{ text.overview.alerts.level[a.level] }}</span>
+            <span class="txt">{{ a.text }}</span>
+            <span class="at">{{ fmtAgo(a.at) }}</span>
+          </li>
+        </ul>
+      </BaseCard>
+
+      <BaseCard>
+        <div class="head">
+          <h2>{{ text.overview.releases.title }}</h2>
+        </div>
+
+        <ul class="releases">
+          <li v-for="r in data.releases" :key="r.sha">
+            <i :style="{ background: `var(--site-${r.id})` }"></i>
+            <div>
+              <p>
+                <b>{{ r.id }}</b>
+                <span class="sha mono">{{ r.sha }}</span>
+              </p>
+              <p class="meta">{{ fmtWhen(r.at) }} · {{ r.text }}</p>
+            </div>
+          </li>
+        </ul>
+      </BaseCard>
+    </div>
+  </template>
+</template>
+
+<style scoped>
+.state {
+  padding: 60px 0;
+  font-size: 12.5px;
+  color: var(--v-faint);
+  text-align: center;
+}
+
+.lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.range {
+  font-size: 12px;
+  color: var(--v-muted);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+h2 {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.sub {
+  font-size: 11.5px;
+  color: var(--v-faint);
+}
+.legend {
+  display: flex;
+  gap: 14px;
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--v-muted);
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend i {
+  width: 7px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.tbl {
+  margin-top: 8px;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cell i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.quota {
+  margin-bottom: 14px;
+}
+.q-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.q-top span:first-child {
+  color: #3c434e;
+}
+.q-top .num {
+  font-size: 11px;
+  color: var(--v-faint);
+}
+
+.note {
+  margin: 4px 0 14px;
+  padding-top: 12px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--v-faint);
+  border-top: 1px solid var(--v-line-soft);
+}
+
+.forecast-title {
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  color: var(--v-muted);
+}
+.forecast {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  font-size: 11.5px;
+  color: #4a5058;
+}
+.forecast b {
+  font-weight: 400;
+}
+.forecast .warn {
+  color: var(--v-amber);
+}
+.forecast .bad {
+  color: var(--v-red);
+}
+.forecast .ok {
+  color: var(--v-ok);
+}
+
+.count {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--v-brand);
+}
+
+.alerts {
+  list-style: none;
+}
+.alerts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  font-size: 12px;
+  border-top: 1px solid var(--v-line-soft);
+}
+.alerts li:first-child {
+  border-top: 0;
+}
+.tag {
+  flex: none;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  color: var(--v-amber);
+  background: var(--v-amber-bg);
+  border-radius: 4px;
+}
+.txt {
+  color: #3c434e;
+}
+.at {
+  margin-left: auto;
+  flex: none;
+  font-size: 11px;
+  color: var(--v-faint);
+}
+
+.releases {
+  list-style: none;
+}
+.releases li {
+  display: flex;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--v-line-soft);
+}
+.releases li:first-child {
+  border-top: 0;
+}
+.releases > li > i {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 50%;
+}
+.releases b {
+  font-size: 12px;
+  font-weight: 500;
+}
+.sha {
+  margin-left: 6px;
+  font-size: 10.5px;
+  color: var(--v-faint);
+}
+.meta {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--v-muted);
+}
+</style>

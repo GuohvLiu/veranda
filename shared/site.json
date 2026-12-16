@@ -1,0 +1,22 @@
+{
+  "name": "Veranda",
+  "wordmark": "GUOHV",
+  "wordmarkSuffix": "COM",
+  "consoleName": "Veranda 控制台",
+  "tagline": "一个入口，管住所有子域",
+  "description": "所有子域一个入口：流量、配额、证书、发布。跑在 Cloudflare Workers 上，不依赖数据库。",
+  "lang": "zh-CN",
+  "author": "Guohv",
+  "owner": "GuohvLiu",
+  "since": "2026.12",
+  "host": "www.guohv.com",
+  "repo": "https://github.com/GuohvLiu/veranda",
+  "license": "MIT",
+  "consolePath": "/console",
+  "themeColor": {
+    "light": "#fbfbfc",
+    "dark": "#0d1015",
+    "brand": "#3b5bdb"
+  },
+  "timezone": "Asia/Shanghai"
+}

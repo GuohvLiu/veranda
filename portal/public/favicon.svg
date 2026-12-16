@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="veranda">
+  <style>
+    .ink{fill:#3b5bdb}
+    @media (prefers-color-scheme:dark){.ink{fill:#8ea6ff}}
+  </style>
+  <g class="ink">
+    <rect x="3.6" y="4.4" width="16.8" height="2.2" rx="0.9"/>
+    <rect x="4.6" y="7.6" width="2.6" height="8.8" rx="0.8"/>
+    <rect x="10.7" y="7.6" width="2.6" height="8.8" rx="0.8"/>
+    <rect x="16.8" y="7.6" width="2.6" height="8.8" rx="0.8"/>
+    <rect x="3.6" y="17.4" width="16.8" height="2.2" rx="0.9"/>
+  </g>
+</svg>

@@ -8,7 +8,7 @@
     "worker"
   ],
   "scripts": {
-    "dev": "concurrently -n portal,console -c blue,magenta \"npm:dev:portal\" \"npm:dev:console\"",
+    "dev": "concurrently -n portal,console,worker -c blue,magenta,green \"npm:dev:portal\" \"npm:dev:console\" \"npm:dev:worker\"",
     "dev:portal": "npm run dev -w portal",
     "dev:console": "npm run dev -w console",
     "dev:worker": "npm run dev -w worker",

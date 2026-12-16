@@ -2,8 +2,11 @@
   {
     "id": "blog",
     "host": "blog.guohv.com",
-    "name": "HvBlog",
+    "name": "我的博客",
+    "short": "我的博客",
     "color": "#3b5bdb",
+    "span": 2,
+    "desc": "基于 Brittany Chiang；使用 Vue 3 + Vite + TypeScript 构建，内容由 Markdown 驱动，静态预渲染，支持 PWA 与双主题切换。",
     "repo": "GuohvLiu/hv-blog",
     "login": false,
     "features": ["articles", "buildTime"]
@@ -11,8 +14,11 @@
   {
     "id": "library",
     "host": "library.guohv.com",
-    "name": "图书馆",
+    "name": "我的图书馆",
+    "short": "我的图书馆",
     "color": "#1f8a86",
+    "span": 2,
+    "desc": "把零散笔记整理成可以按卷阅读的书，另有珍藏馆收录网盘资源，纯静态托管，打开即读。",
     "repo": "GuohvLiu/library",
     "login": false,
     "features": ["collections", "health"]
@@ -21,26 +27,35 @@
     "id": "beehive",
     "host": "beehive.guohv.com",
     "name": "蜂巢授权",
+    "short": "蜂巢授权",
     "color": "#c1891f",
+    "span": 2,
+    "desc": "开源软件授权平台。登记项目，按机器指纹签发 RSA 签名的 .lic 授权文件，管理有效期、授权数量、吊销与备份。",
     "repo": "GuohvLiu/beehive",
     "login": true,
     "features": ["licenses", "d1", "r2", "backup"]
   },
   {
     "id": "pdf",
-    "host": "pdfKit.guohv.com",
-    "name": "pdfKit",
+    "host": "omni.guohv.com",
+    "name": "通元 PDF",
+    "short": "通元 PDF",
     "color": "#c9483f",
-    "repo": "GuohvLiu/pdf-kit",
+    "span": 3,
+    "desc": "在浏览器界面里处理 PDF，文件留在本机：批注、拆页拼页、改字不错位、口令与签名、涂黑与预检；Vue 3 + Node.js，PDF.js 与 pdf-lib 打底，不做账号与云存储。",
+    "repo": "GuohvLiu/omni-pdf",
     "login": false,
     "features": ["jobs", "queue"]
   },
   {
     "id": "snap",
-    "host": "snapKit.guohv.com",
-    "name": "SnapKit",
+    "host": "snap.guohv.com",
+    "name": "鳄龟截图",
+    "short": "鳄龟截图",
     "color": "#6f55c9",
-    "repo": "GuohvLiu/snap-kit",
+    "span": 3,
+    "desc": "鳄龟截图。基于 Tauri 2、Vue 3、Element Plus、Node.js、TypeScript 等标准库实现截图、标注、裁剪、转换等功能，可接自定义 AI 模型，离线完成翻译与识别，数据不出本机。",
+    "repo": "GuohvLiu/snap-turtle",
     "login": false,
     "features": ["downloads", "channel", "verify"]
   }
