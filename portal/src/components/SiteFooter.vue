@@ -24,8 +24,8 @@ const year = new Date().getFullYear();
         :href="`https://${s.host}`"
         target="_blank"
         rel="noreferrer"
-        :aria-label="s.id"
-        :data-tip="s.id"
+        :aria-label="s.tip"
+        :data-tip="s.tip"
       >
         <FriendIcon :name="s.id" />
       </a>

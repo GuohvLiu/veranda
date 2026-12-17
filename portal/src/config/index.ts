@@ -10,6 +10,8 @@ export interface Site {
   host: string;
   name: string;
   short: string;
+  /** 页脚图标悬停时露出的名字，全小写，跟其他几站的写法一致 */
+  tip: string;
   color: string;
   span: number;
   desc: string;
@@ -21,7 +23,7 @@ export interface Site {
 // 五个子域也只有一个来源，页面不许自己写站点名和颜色
 export const sites: Site[] = sitesRaw as Site[];
 
-// 页脚友链只列已经上线的站，pdf 和 snap 上线后再把 id 添进这张表
-const FRIEND_IDS = ["blog", "library", "beehive"];
+// 页脚友链只列已经上线的站；排在最右的是门户自己，不列进来
+const FRIEND_IDS = ["blog", "library", "beehive", "pdf", "snap"];
 
 export const friends = sites.filter((s) => FRIEND_IDS.includes(s.id));
