@@ -56,7 +56,7 @@ export const text = {
       title: "开源",
       sub: "GitHub",
       isPublic: "Public",
-      soon: "待开源",
+      soon: "筹备中",
       submitted: (d: string) => `${d} 提交`
     },
 

@@ -25,8 +25,8 @@ export const facts: SiteFacts[] = [
   { id: "blog", meta: ["22 个作品", "12-15 更新"] },
   { id: "library", meta: ["13 卷 514 篇", "4 类珍藏"] },
   { id: "beehive", meta: ["授权签发", "需登录"] },
-  { id: "pdf", meta: ["待开源", "Vue 3 / Node"] },
-  { id: "snap", meta: ["待开源", "Tauri 2 / Vue"] }
+  { id: "pdf", meta: ["开发中", "Vue 3 / Node"] },
+  { id: "snap", meta: ["开发中", "Tauri 2 / Vue"] }
 ];
 
 // 取自三个仓库的最近提交，界面上不露 commit 前缀
@@ -68,15 +68,15 @@ export const repos: Repo[] = [
     desc: "在浏览器界面里处理 PDF，文件留在本机，不做账号与云存储。",
     lang: "Vue 3 / Node",
     langColor: "#41b883",
-    updated: "待开源",
-    state: "soon"
+    updated: "12-17",
+    state: "public"
   },
   {
     name: "GuohvLiu / snap-turtle",
     desc: "鳄龟截图，Tauri 2 + Vue 3，标注、取词、翻译与归档，翻译走本地模型。",
     lang: "Rust / Vue",
     langColor: "#ffc131",
-    updated: "待开源",
-    state: "soon"
+    updated: "12-17",
+    state: "public"
   }
 ];
