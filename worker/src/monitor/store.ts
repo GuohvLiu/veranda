@@ -52,6 +52,12 @@ async function read(env: Env): Promise<Health> {
   }
 }
 
+// 门户只要「活着没、多快」，把最后一轮原样递出去，不再算那四十八格
+export async function latestRound(env: Env): Promise<Round | null> {
+  const health = await read(env);
+  return health.rounds[health.rounds.length - 1] ?? null;
+}
+
 // 单次故障记黄，连着三次才转红并发信；恢复时补一条
 export async function runRound(env: Env, now = Date.now()) {
   const health = await read(env);

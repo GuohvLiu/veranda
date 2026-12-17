@@ -26,8 +26,9 @@ const rows = computed(() =>
   (data.value?.paths ?? []).map((p: PathRow) => ({
     path: p.path,
     requests: fmtNum(p.requests),
-    errors: p.errors ? fmtNum(p.errors) : "—",
-    p95: `${p.p95} ${text.common.ms}`
+    // 路径级的错误数和分位都拿不到，横杠比 0 老实
+    errors: p.errors === null ? "—" : fmtNum(p.errors),
+    p95: p.p95 === null ? "—" : `${p.p95} ${text.common.ms}`
   }))
 );
 
@@ -55,7 +56,12 @@ const avail = computed(() => ((data.value?.kpi.availability ?? 0) * 100).toFixed
         :unit="'%'"
         :delta="text.site.kpi.errors(data.kpi.errors, data.kpi.errors5xx)"
       />
-      <KpiCard :label="text.site.kpi.p95" :value="data.kpi.p95" :unit="text.common.ms" :delta="data.kpi.p95Note" />
+      <KpiCard
+        :label="text.site.kpi.p95"
+        :value="data.kpi.p95 ?? '—'"
+        :unit="data.kpi.p95 === null ? '' : text.common.ms"
+        :delta="data.kpi.p95 === null ? text.overview.kpi.noP95 : ''"
+      />
       <KpiCard
         :label="text.site.kpi.availability"
         :value="avail"
@@ -94,11 +100,20 @@ const avail = computed(() => ((data.value?.kpi.availability ?? 0) * 100).toFixed
       <div class="rcol">
         <ExtraPanel v-for="b in data.extras" :key="b.key" :block="b" />
 
+        <BaseCard v-if="!data.extras.length">
+          <div class="head">
+            <h2>{{ text.site.extras.title }}</h2>
+            <span class="sub">{{ text.site.extras.sub }}</span>
+          </div>
+          <p class="empty">{{ text.common.empty }}</p>
+        </BaseCard>
+
         <BaseCard>
           <div class="head">
             <h2>{{ text.site.releases.title }}</h2>
           </div>
-          <ul class="rels">
+          <p v-if="!data.releases.length" class="empty">{{ text.common.empty }}</p>
+          <ul v-else class="rels">
             <li v-for="r in data.releases" :key="r.sha">
               <p class="top">
                 <b class="mono">{{ r.sha }}</b>
@@ -121,7 +136,8 @@ const avail = computed(() => ((data.value?.kpi.availability ?? 0) * 100).toFixed
         <span class="count">{{ text.site.incidents.count(data.incidents.length) }}</span>
       </div>
 
-      <ul class="incs">
+      <p v-if="!data.incidents.length" class="empty">{{ text.common.empty }}</p>
+      <ul v-else class="incs">
         <li v-for="(it, i) in data.incidents" :key="i">
           <span class="date num">{{ fmtDay(it.at) }}</span>
           <i :class="it.tone"></i>
@@ -136,6 +152,13 @@ const avail = computed(() => ((data.value?.kpi.availability ?? 0) * 100).toFixed
 .state {
   padding: 60px 0;
   font-size: 12.5px;
+  color: var(--v-faint);
+  text-align: center;
+}
+
+.empty {
+  padding: 18px 0;
+  font-size: 11.5px;
   color: var(--v-faint);
   text-align: center;
 }

@@ -31,10 +31,13 @@ export const text = {
       title: "站群状态",
       allOk: "全部正常",
       partial: "部分异常",
+      pending: "待探测",
+      waiting: "还没有探测结果，Worker 每 5 分钟跑一轮",
       foot: "每 5 分钟检查一次",
       justNow: "刚刚",
       minutesAgo: (n: number) => `${n} 分钟前`,
-      ms: (n: number) => `${n} ms`
+      ms: (n: number) => `${n} ms`,
+      noMs: "无响应"
     },
 
     sites: {

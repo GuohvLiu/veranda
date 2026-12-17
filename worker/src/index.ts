@@ -1,10 +1,28 @@
 import { Hono } from "hono";
+import type { PublicStatus } from "../../shared/api";
+import sites from "../../shared/sites.json";
 import api from "./api";
-import { runRound } from "./monitor/store";
+import { latestRound, runRound } from "./monitor/store";
+import { toneOf } from "./monitor/probe";
 
 const app = new Hono<{ Bindings: Env }>();
 
 app.route("/api", api);
+
+// 门户那块状态挂在 /api 外面：Access 只认 /console 与 /api 四条路径，
+// 站群状态得让没登录的人也能看到，所以单独开一条只读的路
+app.get("/public/status", async (c) => {
+  const round = await latestRound(c.env);
+  const body: PublicStatus = {
+    at: round?.at ?? new Date().toISOString(),
+    sites: sites.map((site) => {
+      const hit = round?.probes.find((p) => p.id === site.id);
+      const up = hit ? toneOf(hit) !== "fail" : false;
+      return { id: site.id, host: site.host, online: up, ms: up && hit ? hit.ms : null };
+    })
+  };
+  return c.json(body);
+});
 
 // 少个斜杠时，页面里的相对路径会解析到站根，资源全 404，先补上再走
 app.get("/console", (c) => c.redirect("/console/", 301));

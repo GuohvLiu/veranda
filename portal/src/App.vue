@@ -7,15 +7,17 @@ import RepoList from "./components/RepoList.vue";
 import SiteFooter from "./components/SiteFooter.vue";
 import { sites } from "./config";
 import { text } from "./config/text";
-import { facts, probes, probedMinutesAgo, updates, repos } from "./content";
+import { facts, updates, repos } from "./content";
+import { useStatus } from "./status";
 
 const metaOf = (id: string) => facts.find((f) => f.id === id)?.meta ?? [];
+const { sites: probes, at } = useStatus();
 </script>
 
 <template>
   <SiteHeader />
 
-  <HeroBlock :probes="probes" :minutes-ago="probedMinutesAgo" />
+  <HeroBlock :status="probes" :at="at" />
 
   <section class="sites">
     <div class="sec-head">

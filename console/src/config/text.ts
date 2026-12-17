@@ -41,6 +41,8 @@ export const text = {
       noDownload: "不含下载",
       cacheHit: (v: string) => `缓存命中 ${v}`,
       fiveAndFour: "5xx 与 4xx",
+      // 4xx 多是扫描器敲门，5xx 才是站点自己的事，卡片上把两条拆开
+      split: (s5: string, s4: string) => `5xx ${s5} · 4xx ${s4}`,
       noP95: "免费计划不提供"
     },
     trend: {
@@ -100,8 +102,8 @@ export const text = {
       requests: "今日请求",
       errorRate: "错误率",
       p95: "P95 延迟",
-      availability: "可用率 · 30 天",
-      move: (v: number) => `${v >= 0 ? "↑" : "↓"} ${Math.abs(v)}%，较昨日同时段`,
+      availability: "可用率 · 今日",
+      move: (v: number | null) => (v === null ? "—" : `${v >= 0 ? "↑" : "↓"} ${Math.abs(v)}%，较昨日同时段`),
       errors: (all: number, s5: number) => `共 ${all} 次，其中 ${s5} 次为 5xx`,
       lowDay: (v: string) => `最低的一天 ${v}`
     },
@@ -110,6 +112,10 @@ export const text = {
       sub: "近 7 天，左柱为请求，右柱为错误",
       requests: "请求",
       errors: "错误"
+    },
+    extras: {
+      title: "站点自有",
+      sub: "文章数、卷数这类"
     },
     status: {
       title: "状态码",

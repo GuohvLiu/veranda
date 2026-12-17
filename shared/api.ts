@@ -7,6 +7,9 @@ export interface SiteRow {
   id: string;
   requests: number;
   errorRate: number;
+  // 4xx 多是扫描器敲门，5xx 才是站点自己的事，分开给前端
+  errors5xx: number;
+  errors4xx: number;
   p95: number | null;
 }
 
@@ -24,6 +27,8 @@ export interface OverviewTotals {
   // 个人站一天也就几兆，光写 GB 会全是 0.00，单位跟着量级走
   trafficUnit: "GB" | "MB";
   errorRate: number;
+  errorRate5xx: number;
+  errorRate4xx: number;
   p95: number | null;
   cacheHit: number;
   moves: KnownMoves;
@@ -77,11 +82,10 @@ export interface SiteKpi {
   errorRate: number;
   errors: number;
   errors5xx: number;
-  p95: number;
-  p95Note: string;
+  p95: number | null;
   availability: number;
   lowDay: number;
-  move: number;
+  move: number | null;
 }
 
 export interface DayPair {
@@ -98,8 +102,9 @@ export interface StatusSlice {
 export interface PathRow {
   path: string;
   requests: number;
-  errors: number;
-  p95: number;
+  // 路径级的错误数与分位同样拿不到，给 null 让前端打横杠
+  errors: number | null;
+  p95: number | null;
 }
 
 export interface SiteRelease {
@@ -152,7 +157,6 @@ export interface ExtraBlock {
 export interface SiteDetail {
   at: string;
   row: SiteRow;
-  online: boolean;
   kpi: SiteKpi;
   week: DayPair[];
   status: StatusSlice[];
@@ -220,6 +224,21 @@ export interface Cloudflare {
   cache: CachePanel;
   dns: DnsRow[];
   channels: ChannelItem[];
+}
+
+// ---------- 门户 ----------
+
+// 门户那条不走 Access，只回这几个字段，别往里加东西
+export interface PublicSite {
+  id: string;
+  host: string;
+  online: boolean;
+  ms: number | null;
+}
+
+export interface PublicStatus {
+  at: string;
+  sites: PublicSite[];
 }
 
 // ---------- 监控 ----------

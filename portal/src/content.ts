@@ -1,14 +1,8 @@
-// 门户不登录也能看，这一章的数是写死的，第四章换成 /api 的返回。
-// 形状照着接口摆：换数据时只换取数那一层，模板不用动
+// 门户不登录也能看。站群状态那条走 /public/status（见 status.ts），
+// 剩下的说法与仓库清单还是手写，等有真源再换那一层
 export interface SiteFacts {
   id: string;
   meta: string[];
-}
-
-export interface Probe {
-  host: string;
-  ms: number;
-  ok: boolean;
 }
 
 export interface Update {
@@ -34,17 +28,6 @@ export const facts: SiteFacts[] = [
   { id: "pdf", meta: ["待开源", "Vue 3 / Node"] },
   { id: "snap", meta: ["待开源", "Tauri 2 / Vue"] }
 ];
-
-export const probes: Probe[] = [
-  { host: "blog.guohv.com", ms: 96, ok: true },
-  { host: "library.guohv.com", ms: 88, ok: true },
-  { host: "beehive.guohv.com", ms: 212, ok: true },
-  { host: "omni.guohv.com", ms: 104, ok: true },
-  { host: "snap.guohv.com", ms: 91, ok: true }
-];
-
-// 探测是每隔五分钟一轮，这里当作两分钟前刚跑完
-export const probedMinutesAgo = 2;
 
 // 取自三个仓库的最近提交，界面上不露 commit 前缀
 export const updates: Update[] = [

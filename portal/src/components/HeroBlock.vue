@@ -2,9 +2,9 @@
 import { sites, site } from "../config";
 import { text } from "../config/text";
 import StatusPanel from "./StatusPanel.vue";
-import type { Probe } from "../content";
+import type { PublicSite } from "@shared/api";
 
-defineProps<{ probes: Probe[]; minutesAgo: number }>();
+defineProps<{ status: PublicSite[] | null; at: string | null }>();
 
 const t = text.portal.hero;
 const blogHost = sites.find((s) => s.id === "blog")?.host ?? "";
@@ -38,7 +38,7 @@ const blogHost = sites.find((s) => s.id === "blog")?.host ?? "";
       </div>
     </div>
 
-    <StatusPanel :probes="probes" :minutes-ago="minutesAgo" />
+    <StatusPanel :sites="status" :at="at" />
   </div>
 </template>
 

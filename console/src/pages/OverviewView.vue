@@ -37,9 +37,10 @@ const columns = [
 
 const rows = computed(() =>
   (data.value?.sites ?? []).map((r) => {
-    // 判状态就两条线：错误率过千分之三、P95 过 200 毫秒。
+    // 判状态只看 5xx：扫描器刷出来的 4xx 天天在，拿它判会让好站一直黄着。
     // 免费计划拿不到 P95，null 当没超标；一整天没量就别急着说正常
-    const label = !r.requests ? "none" : r.errorRate > 0.003 || (r.p95 ?? 0) > 200 ? "warn" : "ok";
+    const s5 = r.requests ? r.errors5xx / r.requests : 0;
+    const label = !r.requests ? "none" : s5 > 0.003 || (r.p95 ?? 0) > 200 ? "warn" : "ok";
     return {
       id: r.id,
       host: sites.find((s) => s.id === r.id)?.host ?? r.id,
@@ -87,7 +88,7 @@ const barTone = (q: QuotaRow) => (usedPct(q) >= 100 ? "red" : usedPct(q) >= 80 ?
         :label="text.overview.kpi.errorRate"
         :value="(data.totals.errorRate * 100).toFixed(2)"
         :unit="'%'"
-        :note="text.overview.kpi.fiveAndFour"
+        :note="text.overview.kpi.split(fmtPct(data.totals.errorRate5xx), fmtPct(data.totals.errorRate4xx))"
         :delta="text.overview.movePoint(data.totals.moves.errorRate)"
         tone="up"
       />

@@ -1,29 +1,46 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { text } from "../config/text";
-import type { Probe } from "../content";
+import type { PublicSite } from "@shared/api";
 
-const props = defineProps<{ probes: Probe[]; minutesAgo: number }>();
+const props = defineProps<{ sites: PublicSite[] | null; at: string | null }>();
 
 // 有一条没通就别说全部正常
-const allOk = computed(() => props.probes.every((p) => p.ok));
-const foot = computed(() => text.portal.status.minutesAgo(props.minutesAgo));
+const allOk = computed(() => (props.sites ?? []).every((p) => p.online));
+
+// 拉 KV 里最后一轮的时间，换算成几分钟前
+const minutesAgo = computed(() => {
+  if (!props.at) return null;
+  const gap = Date.now() - Date.parse(props.at);
+  return Number.isFinite(gap) ? Math.max(0, Math.round(gap / 60000)) : null;
+});
+
+const foot = computed(() => {
+  const n = minutesAgo.value;
+  if (n === null) return text.portal.status.foot;
+  return `${text.portal.status.foot} · ${n === 0 ? text.portal.status.justNow : text.portal.status.minutesAgo(n)}`;
+});
 </script>
 
 <template>
   <div class="status">
     <div class="head">
       {{ text.portal.status.title }}
-      <b>{{ allOk ? text.portal.status.allOk : text.portal.status.partial }}</b>
+      <b v-if="sites" :class="{ partial: !allOk }">
+        {{ allOk ? text.portal.status.allOk : text.portal.status.partial }}
+      </b>
+      <b v-else class="idle">{{ text.portal.status.pending }}</b>
     </div>
 
-    <div v-for="p in probes" :key="p.host" class="row">
-      <span class="dot" :class="{ bad: !p.ok }"></span>
+    <p v-if="!sites" class="wait">{{ text.portal.status.waiting }}</p>
+
+    <div v-for="p in sites ?? []" :key="p.host" class="row">
+      <span class="dot" :class="{ bad: !p.online }"></span>
       <span class="host mono">{{ p.host }}</span>
-      <span class="ms num">{{ text.portal.status.ms(p.ms) }}</span>
+      <span class="ms num">{{ p.ms === null ? text.portal.status.noMs : text.portal.status.ms(p.ms) }}</span>
     </div>
 
-    <div class="foot">{{ text.portal.status.foot }} · {{ foot }}</div>
+    <div class="foot">{{ foot }}</div>
   </div>
 </template>
 
@@ -50,6 +67,19 @@ const foot = computed(() => text.portal.status.minutesAgo(props.minutesAgo));
   font-size: 11.5px;
   font-weight: 600;
   color: var(--v-ok);
+}
+.head b.partial {
+  color: var(--v-red);
+}
+.head b.idle {
+  color: var(--v-faint);
+}
+
+.wait {
+  padding: 42px 0;
+  font-size: 11.5px;
+  color: var(--v-faint);
+  text-align: center;
 }
 
 .row {

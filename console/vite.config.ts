@@ -2,6 +2,8 @@ import { fileURLToPath, URL } from "node:url";
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
+import Components from "unplugin-vue-components/vite";
+import { ElementPlusResolver } from "unplugin-vue-components/resolvers";
 
 const site = JSON.parse(readFileSync(fileURLToPath(new URL("../shared/site.json", import.meta.url)), "utf-8")) as {
   consoleName: string;
@@ -10,6 +12,12 @@ const site = JSON.parse(readFileSync(fileURLToPath(new URL("../shared/site.json"
 export default defineConfig({
   plugins: [
     vue(),
+    // 模板里写到哪个 el- 组件就只打哪个，样式一并带上。
+    // dts 是给它自动补的类型声明，别手动改
+    Components({
+      dts: "src/components.d.ts",
+      resolvers: [ElementPlusResolver()]
+    }),
     {
       name: "veranda-title",
       transformIndexHtml: (html) => html.replace("%TITLE%", site.consoleName)

@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 import { accessGuard } from "../middleware/access";
 import { buildMonitor, runRound } from "../monitor/store";
-import { cloudflare, site } from "./mock";
-import { overviewOf } from "./stats";
+import { cloudflare } from "./mock";
+import { detailOf, overviewOf } from "./stats";
 
 const api = new Hono<{ Bindings: Env }>();
 
@@ -18,9 +18,14 @@ api.get("/overview", async (c) => {
   }
 });
 
-api.get("/sites/:id", (c) => {
-  const detail = site(c.req.param("id"));
-  return detail ? c.json(detail) : c.json({ error: "not_found" }, 404);
+api.get("/sites/:id", async (c) => {
+  try {
+    const detail = await detailOf(c.env, c.req.param("id"));
+    return detail ? c.json(detail) : c.json({ error: "not_found" }, 404);
+  } catch (err) {
+    console.error("site detail failed", err);
+    return c.json({ error: "upstream" }, 502);
+  }
 });
 
 api.get("/cloudflare", (c) => c.json(cloudflare()));
