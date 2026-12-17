@@ -18,14 +18,14 @@ interface Daily {
 
 interface HostDay {
   count: number;
-  dimensions: { date: string; clientRequestHTTPHost: string };
+  dimensions: { date: string; clientRequestHttpHost: string };
   sum: { edgeResponseBytes: number };
   avg: { sampleInterval: number };
 }
 
 interface HostStatus {
   count: number;
-  dimensions: { clientRequestHTTPHost: string; edgeResponseStatus: number };
+  dimensions: { clientRequestHttpHost: string; edgeResponseStatus: number };
   avg: { sampleInterval: number };
 }
 
@@ -55,13 +55,13 @@ const QUERY = `query ($zone: string, $from: Date, $to: Date, $w0: Time, $t0: Tim
       }
       byDay: httpRequestsAdaptiveGroups(limit: 500, filter: { datetime_geq: $w0, datetime_lt: $t1, requestSource: "eyeball" }) {
         count
-        dimensions { date clientRequestHTTPHost }
+        dimensions { date clientRequestHttpHost }
         sum { edgeResponseBytes }
         avg { sampleInterval }
       }
       status: httpRequestsAdaptiveGroups(limit: 500, filter: { datetime_geq: $t0, datetime_lt: $t1, requestSource: "eyeball" }) {
         count
-        dimensions { clientRequestHTTPHost edgeResponseStatus }
+        dimensions { clientRequestHttpHost edgeResponseStatus }
         avg { sampleInterval }
       }
       yes: httpRequestsAdaptiveGroups(limit: 500, filter: { datetime_geq: $y0, datetime_lt: $ys, requestSource: "eyeball" }) {
@@ -150,7 +150,7 @@ export async function overviewOf(env: Env): Promise<Overview> {
 
   for (const row of zone.byDay) {
     const hits = row.count * (row.avg.sampleInterval || 1);
-    const host = bare(row.dimensions.clientRequestHTTPHost);
+    const host = bare(row.dimensions.clientRequestHttpHost);
     const key = `${row.dimensions.date}|${host}`;
 
     dayByHost.set(key, (dayByHost.get(key) ?? 0) + hits);
@@ -161,7 +161,7 @@ export async function overviewOf(env: Env): Promise<Overview> {
 
   for (const row of zone.status) {
     const hits = row.count * (row.avg.sampleInterval || 1);
-    const host = bare(row.dimensions.clientRequestHTTPHost);
+    const host = bare(row.dimensions.clientRequestHttpHost);
     const bucket = errByHost.get(host) ?? { bad: 0, all: 0 };
 
     bucket.all += hits;
