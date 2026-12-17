@@ -1,5 +1,6 @@
 node_modules/
 dist/
+docs/
 .wrangler/
 .dev.vars
 .env
@@ -12,3 +13,4 @@ Thumbs.db
 
 .vscode/
 .idea/
+
