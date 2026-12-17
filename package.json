@@ -12,10 +12,22 @@
     "dev:portal": "npm run dev -w portal",
     "dev:console": "npm run dev -w console",
     "dev:worker": "npm run dev -w worker",
-    "build": "npm run build -w console && npm run build -w portal",
-    "check": "npm run check -w portal && npm run check -w console && npm run check -w worker"
+    "build": "npm run clean && npm run build -w console && npm run build -w portal",
+    "clean": "node scripts/clean-dist.mjs",
+    "check": "npm run check -w portal && npm run check -w console && npm run check -w worker",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

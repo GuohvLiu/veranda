@@ -29,10 +29,15 @@ npm workspaces 管三个包，命令都在根目录跑：
 | --- | --- |
 | `npm run dev` | 三个包一起起：门户 5173、控制台 5174、Worker 8787 |
 | `npm run build` | 先控制台后门户，产物都进根目录 `dist/` |
+| `npm run clean` | 清掉 `dist/` 根那层，留下 `console/`；`build` 自带这一步 |
 | `npm run check` | 三个包各跑一遍 `vue-tsc` / `tsc --noEmit` |
+| `npm run lint` | ESLint 扫全仓，规则只留官方推荐集、TS 推荐集、Vue essential |
+| `npm run format` | Prettier 按 2 空格、双引号、100 列重排，提交前手动跑 |
 | `npm run dev -w worker` | 只起 Worker |
 
 本地打开 `http://127.0.0.1:8787/console/` 就看到的是打包后的真东西——Worker 用 `ASSETS` 把 `dist/` 递出来，和线上同一套路径。改前端时用 5174 那个带热更新的，接口跨到 8787。
+
+CI 只有一个 job：装依赖、跑 lint、跑 check、跑 build，三样全过才算过。`npm run format` 不进 CI——排版这种事放进流水线，规则一改就是满屏红，提交前手动跑一次更省事。
 
 ## 配置约定
 

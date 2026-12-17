@@ -40,14 +40,20 @@ const rows = computed(() =>
     // 判状态只看 5xx：扫描器刷出来的 4xx 天天在，拿它判会让好站一直黄着。
     // 免费计划拿不到 P95，null 当没超标；一整天没量就别急着说正常
     const s5 = r.requests ? r.errors5xx / r.requests : 0;
-    const label = !r.requests ? "none" : s5 > 0.003 || (r.p95 ?? 0) > 200 ? "warn" : "ok";
+    const label: "none" | "ok" | "warn" = !r.requests
+      ? "none"
+      : s5 > 0.003 || (r.p95 ?? 0) > 200
+        ? "warn"
+        : "ok";
+    // 一整天没量的时候给灰的，不跟着 warn 一起黄
+    const tone: "idle" | "ok" | "warn" = label === "none" ? "idle" : label;
     return {
       id: r.id,
       host: sites.find((s) => s.id === r.id)?.host ?? r.id,
       requests: fmtCount(r.requests),
       errorRate: fmtPct(r.errorRate),
       p95: r.p95 === null ? "—" : `${r.p95} ${text.common.ms}`,
-      status: label === "none" ? "idle" : label,
+      status: tone,
       statusLabel: text.overview.status[label]
     };
   })
@@ -121,7 +127,7 @@ const barTone = (q: QuotaRow) => (usedPct(q) >= 100 ? "red" : usedPct(q) >= 80 ?
             <span class="cell"> <i :style="{ background: `var(--site-${row.id})` }"></i>{{ row.host }} </span>
           </template>
           <template #status="{ row }">
-            <StatusPill :label="String(row.statusLabel)" :tone="row.status as 'ok' | 'warn' | 'idle'" />
+            <StatusPill :label="String(row.statusLabel)" :tone="row.status" />
           </template>
         </DataTable>
       </BaseCard>

@@ -7,8 +7,8 @@ export interface Column {
 }
 </script>
 
-<script setup lang="ts">
-withDefaults(defineProps<{ columns: Column[]; rows: Record<string, unknown>[] }>(), {});
+<script setup lang="ts" generic="T extends Record<string, unknown>">
+withDefaults(defineProps<{ columns: Column[]; rows: T[] }>(), {});
 </script>
 
 <template>
@@ -30,7 +30,7 @@ withDefaults(defineProps<{ columns: Column[]; rows: Record<string, unknown>[] }>
             :style="{ textAlign: c.align ?? 'right' }"
           >
             <!-- 名字、状态这类要带图标或点的格子，用同名插槽自己画 -->
-            <slot :name="c.key" :row="row">{{ row[c.key] }}</slot>
+            <slot :name="c.key" :row="row">{{ (row as Record<string, unknown>)[c.key] }}</slot>
           </td>
         </tr>
       </tbody>

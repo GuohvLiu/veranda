@@ -216,10 +216,7 @@ const cellTip = (at: string, ms: number | null) =>
               </span>
             </template>
             <template #verdict="{ row }">
-              <StatusPill
-                :label="String(row.verdict)"
-                :tone="row.verdictTone as 'ok' | 'warn' | 'bad' | 'idle'"
-              />
+              <StatusPill :label="String(row.verdict)" :tone="row.verdictTone" />
             </template>
           </DataTable>
         </BaseCard>
