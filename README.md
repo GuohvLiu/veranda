@@ -304,6 +304,17 @@ npx wrangler deploy
 - 社交预览图：`Settings` → `Social preview` → `Edit` → 上传 `.github/social-preview.jpg`（1280×640）。不传的话，分享链接时 GitHub 只会抓 README 里第一张图，或者干脆一片灰。这张图要放进仓库，不然换电脑就找不到了。
 - 合并策略：`Settings` → `General` 底部，只留 squash 和 merge，开 `Automatically delete head branches`。合并完分支自动消失，省得攒一堆。
 
+## 仓库侧的开关
+
+这几处都在 `Settings` 里，配错了会安静地卡住流程，所以把踩过的记下来。
+
+- 分支保护要先有公开仓库。私有仓库点 `Branches` 里的 `Add branch protection rule` 会报 `Upgrade to GitHub Pro or make this repository public`，跟账号权限无关，是套餐限制。所以顺序是：先公开，再上保护。
+- 保护项里 `Require approvals` 填 0、`Require status checks` 留空。前者填 1 会让单人项目自己批不了自己的 PR；后者一旦勾了某个检查名，检查没跑起来（比如改了文件名）就会把 `main` 锁死，等真需要时再勾。
+- 管理员能越过保护直接推。`enforce_admins` 关着的时候，owner 用 API 或本地照样能直推 `main`，保护只对普通推送生效。这是留给自己的后门，平时不用，改动还是走 PR。
+- Actions 的 `Secrets` 只放两条：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。仓库设置里的密钥不会进代码，也不会出现在日志里，但**每个仓库要各自填一遍**，新建仓库忘了填，第一次跑就会停在 `wrangler` 那一步。
+- 别开 `Dependabot`。它不是只提示，而是直接开 PR、建分支；一个周末就能挂出四条 `dependabot/*`，跟「只留 `main` 和 `develop`」直接冲突。要看依赖版本，本地 `npm outdated` 更省事。
+- 社交预览图没有接口，只能在网页上点。`Settings` → `Social preview` 是网页上传，REST API 里没有对应端点，所以这张图只能是「文件在仓库里 + 手动上传一次」。
+
 ## 项目状态
 
 - 线上与 `main` 同源，每次合并由流水线发布。
