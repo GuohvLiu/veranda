@@ -295,9 +295,20 @@ npx wrangler deploy
 - `develop` 是日常，随便推，只跑检查不发版。
 - 两个分支之外不留别的分支，做功能先开分支，合完就删。
 
+## 仓库外观
+
+别人点进来先看到的是仓库头图、描述、话题和右侧那张社交预览卡。这些都不在代码里，得在网页上单独填。
+
+- 描述与主页：`Settings` → 顶部 `Description` 填一句话，`Website` 填 `https://www.guohv.com`。描述会出现在搜索结果和链接卡片里。
+- 话题：同一处 `Topics` 加 `cloudflare-workers`、`cloudflare-access`、`vue3`、`monitoring` 这类词，别人按标签能找到。
+- 社交预览图：`Settings` → `Social preview` → `Edit` → 上传 `.github/social-preview.jpg`（1280×640）。不传的话，分享链接时 GitHub 只会抓 README 里第一张图，或者干脆一片灰。这张图要放进仓库，不然换电脑就找不到了。
+- 合并策略：`Settings` → `General` 底部，只留 squash 和 merge，开 `Automatically delete head branches`。合并完分支自动消失，省得攒一堆。
+
 ## 项目状态
 
 - 线上与 `main` 同源，每次合并由流水线发布。
+- 格式化以 `.prettierrc.json` 为准，`.editorconfig` 管编辑器那一层的缩进与换行，两边写的是同一套规则。
+- `.github/dependabot.yml` 每周看一次依赖、每月看一次 Action 版本，只开 PR 不动 `main`，合并前照常过检查。
 - 控制台三页里，`/api/cloudflare` 还是样例数据，云上配置的展示留到后面接真实接口。
 - 站点详情的 `releases`、`incidents` 两段结构在，数据恒为空。
 
