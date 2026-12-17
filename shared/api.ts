@@ -1,8 +1,8 @@
 // 前后端只认这里的形状。改这个文件等于改契约，两边一起改，
 // 别在前端自己拍一个 interface 出来
 
-// p95 是 number | null：TTFB 分位只有付费计划给得出来，
-// 免费计划问就是没权限，前端遇到 null 显示一个横杠
+// p95 是 number | null：分位耗时上游不保证给，取不到就是 null。
+// 前端把 null 当成「这一项没有」，整格整列都不出现，不拿横杠占着位置
 export interface SiteRow {
   id: string;
   requests: number;

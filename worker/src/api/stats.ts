@@ -316,7 +316,7 @@ export async function overviewOf(env: Env): Promise<Overview> {
       errorRate: Number(share(t.s4 + t.s5, t.hits).toFixed(4)),
       errors5xx: Math.round(t.s5),
       errors4xx: Math.round(t.s4),
-      // 免费计划的 zone 不开放 TTFB 分位，这个字段先空着
+      // 这轮查询里没有分位那一组，字段先给 null，前端按「没有这一项」处理
       p95: null
     };
   });

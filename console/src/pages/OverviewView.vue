@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import BaseCard from "@shared/components/BaseCard.vue";
 import DataTable from "@shared/components/DataTable.vue";
+import type { Column } from "@shared/components/DataTable.vue";
 import KpiCard from "@shared/components/KpiCard.vue";
 import MeterBar from "@shared/components/MeterBar.vue";
 import StatusPill from "@shared/components/StatusPill.vue";
@@ -27,18 +28,24 @@ const probe = computed(() => {
   return { label: text.overview.online(rows.length), tone: "ok" as const };
 });
 
-const columns = [
-  { key: "host", label: text.overview.table.site, align: "left" as const },
-  { key: "requests", label: text.overview.table.requests },
-  { key: "errorRate", label: text.overview.table.errorRate },
-  { key: "p95", label: text.overview.table.p95 },
-  { key: "status", label: text.overview.table.status }
-];
+// 分位拿不到就不占一列，让整列都是横杠，看着像坏了
+const hasP95 = computed(() => typeof data.value?.totals.p95 === "number");
+
+const columns = computed<Column[]>(() => {
+  const cols: Column[] = [
+    { key: "host", label: text.overview.table.site, align: "left" },
+    { key: "requests", label: text.overview.table.requests },
+    { key: "errorRate", label: text.overview.table.errorRate }
+  ];
+  if (hasP95.value) cols.push({ key: "p95", label: text.overview.table.p95 });
+  cols.push({ key: "status", label: text.overview.table.status });
+  return cols;
+});
 
 const rows = computed(() =>
   (data.value?.sites ?? []).map((r) => {
     // 判状态只看 5xx：扫描器刷出来的 4xx 天天在，拿它判会让好站一直黄着。
-    // 免费计划拿不到 P95，null 当没超标；一整天没量就别急着说正常
+    // 分位取不到就当这一项不存在，不参与判定；一整天没量也别急着说正常
     const s5 = r.requests ? r.errors5xx / r.requests : 0;
     const label: "none" | "ok" | "warn" = !r.requests
       ? "none"
@@ -99,10 +106,10 @@ const barTone = (q: QuotaRow) => (usedPct(q) >= 100 ? "red" : usedPct(q) >= 80 ?
         tone="up"
       />
       <KpiCard
+        v-if="hasP95"
         :label="text.overview.kpi.p95"
-        :value="data.totals.p95 ?? '—'"
-        :unit="data.totals.p95 === null ? '' : text.common.ms"
-        :note="text.overview.kpi.noP95"
+        :value="data.totals.p95 ?? ''"
+        :unit="text.common.ms"
         :delta="data.totals.moves.p95 === null ? '' : text.overview.move(data.totals.moves.p95, text.overview.kpi.vsYesterday)"
         tone="flat"
       />
@@ -232,7 +239,8 @@ const barTone = (q: QuotaRow) => (usedPct(q) >= 100 ? "red" : usedPct(q) >= 80 ?
 
 .kpis {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* 分位那格取不到时不渲染，列数跟着实际格子走 */
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
   gap: 14px;
   margin-bottom: 16px;
 }

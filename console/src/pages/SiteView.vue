@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useRoute } from "vue-router";
 import BaseCard from "@shared/components/BaseCard.vue";
 import DataTable from "@shared/components/DataTable.vue";
+import type { Column } from "@shared/components/DataTable.vue";
 import KpiCard from "@shared/components/KpiCard.vue";
 import BarPairChart from "../components/BarPairChart.vue";
 import ExtraPanel from "../components/ExtraPanel.vue";
@@ -15,12 +16,17 @@ import type { PathRow, SiteDetail } from "@shared/api";
 const route = useRoute();
 const { data, loading, error } = useApi<SiteDetail>(`/api/sites/${String(route.params.id)}`);
 
-const columns = [
-  { key: "path", label: text.site.status.path, align: "left" as const, mono: true },
-  { key: "requests", label: text.site.status.requests },
-  { key: "errors", label: text.site.status.errors },
-  { key: "p95", label: text.site.status.p95 }
-];
+const hasP95 = computed(() => typeof data.value?.kpi.p95 === "number");
+
+const columns = computed<Column[]>(() => {
+  const cols: Column[] = [
+    { key: "path", label: text.site.status.path, align: "left", mono: true },
+    { key: "requests", label: text.site.status.requests },
+    { key: "errors", label: text.site.status.errors }
+  ];
+  if (hasP95.value) cols.push({ key: "p95", label: text.site.status.p95 });
+  return cols;
+});
 
 const rows = computed(() =>
   (data.value?.paths ?? []).map((p: PathRow) => ({
@@ -57,10 +63,10 @@ const avail = computed(() => ((data.value?.kpi.availability ?? 0) * 100).toFixed
         :delta="text.site.kpi.errors(data.kpi.errors, data.kpi.errors5xx)"
       />
       <KpiCard
+        v-if="hasP95"
         :label="text.site.kpi.p95"
-        :value="data.kpi.p95 ?? '—'"
-        :unit="data.kpi.p95 === null ? '' : text.common.ms"
-        :delta="data.kpi.p95 === null ? text.overview.kpi.noP95 : ''"
+        :value="data.kpi.p95 ?? ''"
+        :unit="text.common.ms"
       />
       <KpiCard
         :label="text.site.kpi.availability"
@@ -165,7 +171,8 @@ const avail = computed(() => ((data.value?.kpi.availability ?? 0) * 100).toFixed
 
 .kpis {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* 分位那格取不到时不渲染，列数跟着实际格子走 */
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
   gap: 14px;
   margin-bottom: 16px;
 }

@@ -42,8 +42,7 @@ export const text = {
       cacheHit: (v: string) => `缓存命中 ${v}`,
       fiveAndFour: "5xx 与 4xx",
       // 4xx 多是扫描器敲门，5xx 才是站点自己的事，卡片上把两条拆开
-      split: (s5: string, s4: string) => `5xx ${s5} · 4xx ${s4}`,
-      noP95: "免费计划不提供"
+      split: (s5: string, s4: string) => `5xx ${s5} · 4xx ${s4}`
     },
     trend: {
       title: "请求量",
