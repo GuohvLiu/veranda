@@ -172,9 +172,9 @@ Zero Trust → 可重用组件 → 自定义页面 →「访问登录页面」�
 | 权限 | 级别 | 少了会怎样 |
 | --- | --- | --- |
 | Workers Scripts → 编辑 | 账户 | 传不上去，第一步就 403 |
-| Workers KV Storage → 编辑 | 账户 | `wrangler` 会先核对 `HEALTH` 这个绑定，核对不过就拒绝部署 |
+| Workers KV Storage → 编辑 | 账户 | 部署前要核对 `HEALTH` 这个绑定在账号里存在，没权限连核对都做不了 |
 | Workers Routes → 编辑 | 区域 `guohv.com` | 无法绑定 `www.guohv.com` 这个自定义域 |
-| Account Settings → 读取 | 账户 | `wrangler` 读不到账号信息，报找不到账号 |
+| Account Settings → 读取 | 账户 | 已经显式传了账号 ID，平时用不上；留着是防以后不带 ID 跑时卡住 |
 
 资源范围上，前两项和最后一项选「整个账户」，`Workers Routes` 选「特定区域 → guohv.com」。建完把值复制走，页面刷新就没了。
 
