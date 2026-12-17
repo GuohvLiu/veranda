@@ -123,4 +123,19 @@ const foot = computed(() => {
   color: var(--v-faint);
   border-top: 1px solid var(--v-line-soft);
 }
+
+@media (max-width: 640px) {
+  .status {
+    padding: 14px 16px 10px;
+  }
+  .row {
+    padding: 8.5px 0;
+  }
+  .host {
+    font-size: 12px;
+  }
+  .wait {
+    padding: 30px 0;
+  }
+}
 </style>

@@ -10,7 +10,7 @@ withDefaults(defineProps<{ site: Site; meta?: string[] }>(), {
 <template>
   <a
     class="card"
-    :style="{ gridColumn: `span ${site.span}`, '--c': `var(--site-${site.id})` }"
+    :style="{ '--span': site.span, '--c': `var(--site-${site.id})` }"
     :href="`https://${site.host}`"
     target="_blank"
     rel="noreferrer"
@@ -41,6 +41,8 @@ withDefaults(defineProps<{ site: Site; meta?: string[] }>(), {
 .card {
   display: flex;
   flex-direction: column;
+  /* 一张卡片占几格写在数据里，窄屏统一压成一格，不让它撑出隐式列 */
+  grid-column: span var(--span, 1);
   min-height: 164px;
   padding: 21px 21px 16px;
   background: var(--v-surface);
@@ -122,5 +124,24 @@ h3 {
   fill: none;
   stroke: var(--v-muted-soft);
   stroke-width: 2;
+}
+
+@media (max-width: 1180px) {
+  .card {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    min-height: 0;
+    padding: 18px 18px 14px;
+  }
+  .desc {
+    margin-top: 12px;
+  }
+  .meta {
+    padding-top: 12px;
+  }
 }
 </style>

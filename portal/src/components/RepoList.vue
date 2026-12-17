@@ -104,4 +104,21 @@ h2 {
 .up {
   margin-left: 10px;
 }
+
+@media (max-width: 640px) {
+  .sec-head {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .repo {
+    padding: 12px 0;
+  }
+  .d {
+    font-size: 12px;
+    line-height: 1.75;
+  }
+}
 </style>

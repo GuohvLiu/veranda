@@ -118,6 +118,7 @@ h1 em {
   .hero {
     flex-direction: column;
     gap: 28px;
+    padding: 44px 32px 34px;
   }
   .left {
     width: 100%;
@@ -125,6 +126,61 @@ h1 em {
   }
   h1 {
     font-size: 34px;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    padding: 34px 24px 28px;
+  }
+  h1 {
+    margin-top: 13px;
+    font-size: 30px;
+  }
+  .lead {
+    margin-top: 15px;
+    font-size: 14px;
+  }
+  .actions {
+    margin-top: 22px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    gap: 22px;
+    padding: 26px 16px 24px;
+  }
+  .eyebrow {
+    font-size: 10.5px;
+    letter-spacing: 2.2px;
+  }
+  h1 {
+    font-size: 25px;
+    line-height: 1.36;
+    letter-spacing: -0.4px;
+  }
+  .lead {
+    font-size: 13.5px;
+    line-height: 1.85;
+  }
+  .actions {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .btn {
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 420px) {
+  h1 {
+    font-size: 22px;
+  }
+  .btn {
+    padding: 9px 14px;
   }
 }
 </style>

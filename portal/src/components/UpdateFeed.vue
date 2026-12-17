@@ -74,4 +74,21 @@ h2 {
   background: color-mix(in srgb, var(--c) 9%, #fff);
   border-radius: 4px;
 }
+
+@media (max-width: 640px) {
+  .sec-head {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .item {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .title {
+    flex: 1 1 auto;
+  }
+}
 </style>

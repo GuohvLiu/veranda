@@ -129,10 +129,17 @@ footer {
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 900px) {
+  footer {
+    padding: 10px 24px;
+  }
+}
+
+@media (max-width: 640px) {
   footer {
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
+    margin-top: 28px;
     padding: 12px 16px;
   }
   .base {
@@ -140,6 +147,16 @@ footer {
   }
   .friends {
     margin-left: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  footer {
+    font-size: 10.5px;
+  }
+  .friends a {
+    width: 26px;
+    height: 26px;
   }
 }
 </style>

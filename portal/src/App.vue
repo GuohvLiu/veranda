@@ -49,7 +49,8 @@ const { sites: probes, at } = useStatus();
 .sec-head {
   display: flex;
   align-items: baseline;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 6px 14px;
   margin-bottom: 19px;
 }
 h2 {
@@ -80,6 +81,7 @@ h2 {
   padding: 40px 68px 0;
 }
 
+/* 四档往下收：宽屏先减列，平板两列，手机一列，小屏再把边距和字号压一档 */
 @media (max-width: 1180px) {
   .sites,
   .feed {
@@ -90,7 +92,41 @@ h2 {
     gap: 40px;
   }
   .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (max-width: 900px) {
+  .sites,
+  .feed {
+    padding: 24px 24px 0;
+  }
+  .feed {
+    gap: 32px;
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .sites,
+  .feed {
+    padding: 22px 16px 0;
+  }
+  .sec-head {
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .feed {
+    gap: 26px;
+  }
+  .cards {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 }
 </style>

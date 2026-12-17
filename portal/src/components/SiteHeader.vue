@@ -28,15 +28,16 @@ import { text } from "../config/text";
         rel="noreferrer"
         >{{ s.short }}</a
       >
-      <span class="sep"></span>
-      <a class="admin" :href="site.consolePath" target="_blank" rel="noreferrer">
-        <svg viewBox="0 0 24 24">
-          <rect x="4" y="10" width="16" height="10" rx="2" />
-          <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-        </svg>
-        {{ text.portal.nav.admin }}
-      </a>
     </nav>
+
+    <span class="sep"></span>
+    <a class="admin" :href="site.consolePath" target="_blank" rel="noreferrer">
+      <svg viewBox="0 0 24 24">
+        <rect x="4" y="10" width="16" height="10" rx="2" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+      </svg>
+      {{ text.portal.nav.admin }}
+    </a>
   </header>
 </template>
 
@@ -95,6 +96,7 @@ nav a:hover {
 .sep {
   width: 1px;
   height: 16px;
+  margin-left: 32px;
   background: var(--v-line);
 }
 
@@ -102,6 +104,7 @@ nav a:hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-left: 32px;
   padding: 7px 13px;
   font-size: 12.5px;
   color: var(--v-text-btn);
@@ -115,5 +118,89 @@ nav a:hover {
   fill: none;
   stroke: var(--v-muted-soft-2);
   stroke-width: 1.7;
+}
+
+@media (max-width: 1180px) {
+  header {
+    padding: 0 32px;
+  }
+}
+
+@media (max-width: 900px) {
+  header {
+    height: 66px;
+    padding: 0 24px;
+  }
+  nav {
+    gap: 18px;
+  }
+  nav a {
+    font-size: 13px;
+  }
+  .sep {
+    margin-left: 18px;
+  }
+  .admin {
+    margin-left: 18px;
+  }
+}
+
+/* 手机上导航挪到第二行横着滑，品牌和入口留在第一行 */
+@media (max-width: 640px) {
+  header {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 11px 16px 0;
+    row-gap: 0;
+  }
+  .mark {
+    width: 22px;
+    height: 22px;
+  }
+  b {
+    font-size: 14px;
+    letter-spacing: 2.2px;
+  }
+  .suffix {
+    font-size: 10.5px;
+    letter-spacing: 1.2px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    gap: 16px;
+    padding: 4px 0 11px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar {
+    display: none;
+  }
+  nav a {
+    flex: 0 0 auto;
+  }
+  .sep {
+    display: none;
+  }
+  .admin {
+    order: 2;
+    margin-left: auto;
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  nav {
+    gap: 14px;
+  }
+  b {
+    font-size: 13.5px;
+  }
+  .admin {
+    font-size: 11.5px;
+    padding: 6px 10px;
+  }
 }
 </style>
