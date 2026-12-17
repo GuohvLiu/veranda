@@ -154,6 +154,8 @@ veranda/
 
 探测走另一条线：`*/5 * * * *` 的 cron 依次请求五个子域，把 `{at, probes:[{id,status,ms}]}` 追加进 KV 的 `health` 键，30 天封顶。门户的站群状态读 `GET /public/status`——这条路径在 Access 覆盖之外，门户是公开的，不能要求登录。
 
+监控页明细里那列「证书剩余」也不是估的：五个站都挂在同一个区域下，共用的那张证书哪天到期它们就哪天到期，所以直接问 `ssl/certificate_packs`，取最早到期的一张算天数，一小时缓存一次，问不到就空着。
+
 云上那页整块现取，一个数都不编：
 
 | 块 | 端点 |
@@ -166,7 +168,7 @@ veranda/
 | D1 库、R2 桶、KV 键空间 | `/accounts/:id/d1/database`、`/r2/buckets`、`/storage/kv/namespaces` |
 | 今日调用、七天行读写与操作数 | GraphQL `workersInvocationsAdaptive`、`d1AnalyticsAdaptiveGroups`、`kvOperationsAdaptiveGroups`、`r2OperationsAdaptiveGroups` |
 
-哪一条没取到，那一块就不画，页面不会留一行横杠等人猜。缓存命中率、WAF 拦截次数、账户配额上限这几样在免费计划下拿不到稳定的真数，界面里索性不给位置。
+哪一条没取到，那一块就不画，页面不会留一行横杠等人猜。WAF 拦截次数与账户配额上限这两样在免费计划下拿不到稳定的真数，界面里索性不给位置。
 
 门户右栏的「最近更新」和「开源」也不是手抄的：`scripts/portal-feed.mjs` 在构建前抓一次 GitHub，把仓库描述、语言、最后推送时间，以及五个仓最新一条非合并提交写进 `portal/src/generated/feed.json`。抓不到就沿用上一次的文件；一条都没抓到就当这次没跑，页面宁可少一块，也不显示过期的假更新。仓库清单取自 `shared/sites.json` 的 `repo` 字段，加站时只改那一个文件。`GITHUB_TOKEN` 有就带上，CI 里能避开匿名限流。
 
@@ -177,7 +179,7 @@ veranda/
 | `GET /api/overview` | 总览：总量、错误率、七日曲线、各站摘要 |
 | `GET /api/sites/:id` | 站点详情：按日明细、路径分布、可用率 |
 | `GET /api/cloudflare` | 云上那页：DNS、证书、SSL 设置、边缘脚本、存储与用量，全现取 |
-| `GET /api/monitor` | 探测历史，取 KV 里最近若干轮 |
+| `GET /api/monitor` | 探测历史，取 KV 里最近若干轮，附各站证书剩余天数 |
 | `POST /api/monitor/probe` | 手动触发一轮探测 |
 | `GET /public/status` | 公开的站群在线状态，Access 之外 |
 
@@ -342,7 +344,7 @@ npx wrangler deploy
 - 线上与 `main` 同源，每次合并由流水线发布。
 - 格式化以 `.prettierrc.json` 为准，`.editorconfig` 管编辑器那一层的缩进与换行，两边写的是同一套规则。
 - 三个前端面上的数都是线上真接口给的：站群统计走 GraphQL，云上那页逐端点现取，门户的更新与仓库在构建前从 GitHub 抄。仓里没有样例数据，也没有 `mock` 模块。
-- 拿不到稳定真数的几样——分位耗时、账户配额上限、发布记录、缓存命中率、WAF 拦截次数——不摆位置，等真有稳的接口再放回来。
+- 拿不到稳定真数的几样——账户配额上限、WAF 拦截次数、发布记录——不摆位置，等真有稳的接口再放回来。
 - 数据没回来时先铺骨架屏，版式不会跳，也不会先白一屏再突然撑开。
 
 ## 开源许可
