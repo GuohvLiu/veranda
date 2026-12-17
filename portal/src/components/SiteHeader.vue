@@ -20,9 +20,16 @@ import { text } from "../config/text";
     </a>
 
     <nav>
-      <a v-for="s in sites" :key="s.id" :href="`https://${s.host}`">{{ s.short }}</a>
+      <a
+        v-for="s in sites"
+        :key="s.id"
+        :href="`https://${s.host}`"
+        target="_blank"
+        rel="noreferrer"
+        >{{ s.short }}</a
+      >
       <span class="sep"></span>
-      <a class="admin" :href="site.consolePath">
+      <a class="admin" :href="site.consolePath" target="_blank" rel="noreferrer">
         <svg viewBox="0 0 24 24">
           <rect x="4" y="10" width="16" height="10" rx="2" />
           <path d="M8 10V7a4 4 0 0 1 8 0v3" />

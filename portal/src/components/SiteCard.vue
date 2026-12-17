@@ -12,6 +12,8 @@ withDefaults(defineProps<{ site: Site; meta?: string[] }>(), {
     class="card"
     :style="{ gridColumn: `span ${site.span}`, '--c': `var(--site-${site.id})` }"
     :href="`https://${site.host}`"
+    target="_blank"
+    rel="noreferrer"
   >
     <div class="top">
       <span class="ico"><SiteIcon :id="site.id" /></span>

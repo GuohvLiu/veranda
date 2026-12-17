@@ -20,7 +20,7 @@ const blogHost = sites.find((s) => s.id === "blog")?.host ?? "";
       <p class="lead">{{ t.lead }}</p>
 
       <div class="actions">
-        <a class="btn primary" :href="`https://${blogHost}`">
+        <a class="btn primary" :href="`https://${blogHost}`" target="_blank" rel="noreferrer">
           <svg viewBox="0 0 24 24">
             <path d="M4 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4Z" />
             <path d="M20 5h-7a3 3 0 0 0-3 3v11a3 3 0 0 1 3-3h7Z" />

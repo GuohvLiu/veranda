@@ -88,7 +88,7 @@ const title = computed(() => {
         </template>
         <template v-else>
           <h1>{{ title }}</h1>
-          <a class="back" href="/">{{ text.nav.back }}</a>
+          <a class="back" href="/" target="_blank" rel="noreferrer">{{ text.nav.back }}</a>
         </template>
       </header>
 
