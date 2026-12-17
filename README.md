@@ -1,52 +1,118 @@
-# Veranda
+# Veranda 门厅
 
-把几个子域收进一个门厅，顺手看看它们还活着没。
+把几个子域收进一个门面，顺手盯着它们还活着没。门户公开，控制台只留一个人进。
 
-门户 https://www.guohv.com · 控制台 https://www.guohv.com/console
+线上地址 [www.guohv.com](https://www.guohv.com/) · 控制台 [www.guohv.com/console](https://www.guohv.com/console)
 
-一个 Worker 同时干三件事：托管门户与控制台这两个静态前端、给控制台供数据、每 5 分钟探一次各站并落库。没有数据库，状态全压在 KV 的一个键上。
+[![许可](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF-MIT-3b5bdb?style=flat-square)](LICENSE)[![ci](https://img.shields.io/github/actions/workflow/status/GuohvLiu/veranda/ci.yml?branch=main&label=ci&style=flat-square)](https://github.com/GuohvLiu/veranda/actions/workflows/ci.yml)[![Vue](https://img.shields.io/badge/Vue-3-42b883?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org)[![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)[![Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
+
+一个 Worker 干三件事：托管门户与控制台这两个静态前端、给控制台供数据、每五分钟探一次各站。没有数据库，状态压在一个 KV 键上。
+
+## 目录一览
+
+- [界面预览](#界面预览)
+- [技术选型](#技术选型)
+- [快速开始](#快速开始)
+- [工程骨架](#工程骨架)
+- [常用命令](#常用命令)
+- [配置约定](#配置约定)
+- [密钥变量](#密钥变量)
+- [数据来源](#数据来源)
+- [云上设置](#云上设置)
+- [自动部署](#自动部署)
+- [分支发布](#分支发布)
+- [项目状态](#项目状态)
+- [开源许可](#开源许可)
+
+## 界面预览
+
+| 门户首页 | 控制台总览 |
+| --- | --- |
+| ![门户首页](screenshots/portal.png) | ![控制台总览](screenshots/console.png) |
+
+| 站点详情 | 探测记录 |
+| --- | --- |
+| ![站点详情](screenshots/site.png) | ![探测记录](screenshots/monitor.png) |
+
+门户四张卡片按 `span` 排成两行，每张带一条近七天的请求折线；控制台左侧是站点列表，右侧依次是总览、云上、监控三页。
+
+## 技术选型
+
+前端 `Vue 3.5` + `Vite 8` + `TypeScript 6`，控制台加 `vue-router` 与 `Element Plus`（按需引入，不进口整包）；Worker 侧 `Hono`，静态资源交给 Workers 的 `assets` 直接出；类型检查统一 `vue-tsc` / `tsc --noEmit`。
+
+没有数据库、没有 ORM、没有登录系统。控制台的身份交给 Cloudflare Access，Worker 只做 JWT 验签；历史数据落在 KV。
+
+## 快速开始
+
+需要 Node.js 22 及以上，包管理器用 npm。
+
+```powershell
+npm install
+npm run dev
+```
+
+三个包一起起：门户 `http://127.0.0.1:5173/`、控制台 `http://127.0.0.1:5174/console/`、Worker `http://127.0.0.1:8787/`。前两个带热更新，接口请求跨到 8787。
+
+只想看打包后的真实形态，直接开 `http://127.0.0.1:8787/console/`——Worker 用 `ASSETS` 把 `dist/` 递出来，路径和线上同一套。这条需要本地调用假令牌：`worker/.dev.vars` 里 `DEV_BYPASS=1`，请求头带 `Cf-Access-Jwt-Assertion: dev` 即可。
+
+接口验一下：
+
+```powershell
+curl.exe -H "Cf-Access-Jwt-Assertion: dev" http://127.0.0.1:8787/api/overview
+```
 
 ## 工程骨架
 
-```
+```text
 veranda/
-├─ shared/              两端共用的契约与外观
-│  ├─ api.ts            接口类型（Overview / SiteDetail / PublicStatus）
-│  ├─ site.json         站点身份：名字、落款、域名、许可
-│  ├─ sites.json        五个子域的清单
-│  ├─ theme.ts          把站点色和品牌色注成 CSS 变量
-│  ├─ components/       BaseCard、KpiCard、DataTable 这类外壳
-│  └─ styles/tokens.css 颜色、圆角、字体、间距
-├─ portal/              门户，base 为 /
-├─ console/             控制台，base 为 /console/
-├─ worker/              接口、探测、静态资源兜底
-└─ docs/                设计稿、项目约定、云上笔记
+├─ shared/                两端共用的契约与外观
+│  ├─ api.ts              接口类型：Overview / SiteDetail / PublicStatus
+│  ├─ site.json           站点身份：名字、落款、域名、控制台路径、时区
+│  ├─ sites.json          五个子域的清单，卡片宽度也在这
+│  ├─ theme.ts            把站点色与品牌色注成 CSS 变量
+│  ├─ components/         BaseCard、KpiCard、DataTable、StatusPill 这类外壳
+│  └─ styles/tokens.css   颜色、圆角、字体、间距
+├─ portal/                门户，base 为 /
+│  ├─ public/_headers     静态资源的两个安全头
+│  └─ src/                首屏、站群状态、配置
+├─ console/               控制台，base 为 /console/
+│  └─ src/pages/          总览、站点详情、云上、监控
+├─ worker/                接口、探测、静态资源兜底
+│  ├─ src/api/            stats（取数）、mock（样例）、index
+│  ├─ src/middleware/     Access 验签
+│  ├─ src/monitor/        探测与 KV 存储
+│  └─ wrangler.jsonc      Worker 的全部云上配置
+├─ scripts/clean-dist.mjs 构建前清 dist 根，保留 console
+├─ screenshots/           README 用的截图
+└─ docs/                  设计稿与云上笔记，本地保留，不入库
 ```
 
-npm workspaces 管三个包，命令都在根目录跑：
+`dist/` 布局固定：根是门户，`dist/console` 是控制台。部署时整目录挂到 Worker 的 `ASSETS`。
+
+## 常用命令
+
+命令都在根目录跑。
 
 | 命令 | 做什么 |
 | --- | --- |
 | `npm run dev` | 三个包一起起：门户 5173、控制台 5174、Worker 8787 |
-| `npm run build` | 先控制台后门户，产物都进根目录 `dist/` |
-| `npm run clean` | 清掉 `dist/` 根那层，留下 `console/`；`build` 自带这一步 |
+| `npm run build` | 先清 `dist` 根，再控制台、门户，产物都进 `dist/` |
+| `npm run clean` | 只清 `dist/` 根那层，留下 `console/`；`build` 自带这一步 |
 | `npm run check` | 三个包各跑一遍 `vue-tsc` / `tsc --noEmit` |
-| `npm run lint` | ESLint 扫全仓，规则只留官方推荐集、TS 推荐集、Vue essential |
+| `npm run lint` | ESLint 扫全仓，只留官方推荐集、TS 推荐集、Vue essential |
 | `npm run format` | Prettier 按 2 空格、双引号、100 列重排，提交前手动跑 |
 | `npm run dev -w worker` | 只起 Worker |
 
-本地打开 `http://127.0.0.1:8787/console/` 就看到的是打包后的真东西——Worker 用 `ASSETS` 把 `dist/` 递出来，和线上同一套路径。改前端时用 5174 那个带热更新的，接口跨到 8787。
-
-CI 只有一个 job：装依赖、跑 lint、跑 check、跑 build，三样全过才算过。`npm run format` 不进 CI——排版这种事放进流水线，规则一改就是满屏红，提交前手动跑一次更省事。
+排版不进 CI：`npx prettier --check .` 目前还有一批文件不合规，放进流水线就是满屏红；提交前手动跑一次更省事。
 
 ## 配置约定
 
-页面上的字、站点的身份、颜色，一律从配置读，模板里不写中英文硬编码。这条是为了以后改口吻、加站点时只动一处。
+页面上的字、站点身份、颜色，一律从配置读，模板里不写中英文硬编码。为了以后改口吻、加站点时只动一处。
 
-- `shared/site.json`：站点本身。名字 `Veranda`、落款 `GUOHV`、主域 `www.guohv.com`、控制台路径 `/console`、时区 `Asia/Shanghai`。
-- `shared/sites.json`：五个子域。每条的 `id` 是路由和接口里的 key，`host` 是取数时匹配的域名，`span` 控制门户里卡片的宽度。加站只改这个文件，控制台侧栏、门户卡片、探测列表都跟着变。
-- `portal/src/config/`、`console/src/config/`：`index.ts` 收口配置，`text.ts` 放文案，`menu.ts` 放侧栏项。文案带参数的一律写成函数，比如 `kpi.split(5xx, 4xx)`。
-- 颜色只有一处来源：`shared/styles/tokens.css` 定义变量，`shared/theme.ts` 在挂载前把品牌色和站点色写上去。
+- `shared/site.json`：站点本身。名字、落款、主域、控制台路径、时区。
+- `shared/sites.json`：五个子域。`id` 是路由与接口里的 key，`host` 是取数时匹配的域名，`span` 控制门户卡片宽度。加站只改这个文件，控制台侧栏、门户卡片、探测列表都跟着变。
+- `portal/src/config/`、`console/src/config/`：`index.ts` 收口配置，`text.ts` 放文案，`menu.ts` 放侧栏项。带参数的文案写成函数，比如 `kpi.split(5xx, 4xx)`。
+- 颜色只有一处来源：`shared/styles/tokens.css` 定义变量，`shared/theme.ts` 在挂载前把品牌色与站点色写上去。
 
 ## 密钥变量
 
@@ -54,31 +120,46 @@ CI 只有一个 job：装依赖、跑 lint、跑 check、跑 build，三样全�
 
 | 名字 | 形态 | 用途 |
 | --- | --- | --- |
-| `CF_API_TOKEN` | secret | 读 zone 的 GraphQL 分析数据，只要 Zone → Analytics → Read |
+| `CF_API_TOKEN` | Worker secret | 读 zone 的 GraphQL 分析数据，只要 Zone → Analytics → Read |
 | `CF_ZONE_ID` | var | `guohv.com` 的 zone id，取数范围就它一个 |
 | `ACCESS_TEAM_DOMAIN` | var | `goohv.cloudflareaccess.com` |
 | `ACCESS_AUD` | var | Access 应用的 AUD，用来验 JWT |
 | `DEV_BYPASS` | var | 只给本地开，线上永远留空字符串 |
 | `ALERT_WEBHOOK` | var | 留空则告警只打日志 |
+| `CLOUDFLARE_API_TOKEN` | 仓库 secret | 流水线部署用，四项权限见[自动部署](#自动部署) |
+| `CLOUDFLARE_ACCOUNT_ID` | 仓库 secret | 同上，账号 id |
 
 本地两个文件，都在 `.gitignore` 里：
 
-- 根目录 `.env`：`CF_API_TOKEN` + `CF_ZONE_ID`，给脚本用。
+- 根目录 `.env`：`CF_API_TOKEN` + `CF_ZONE_ID`，给本地脚本用。
 - `worker/.dev.vars`：`DEV_BYPASS=1` + `CF_API_TOKEN`。`wrangler dev` 只认这个文件，不认 `.env`。
 
-键名照 `.env.example` 抄，值自己填。
+键名照 `.env.example` 抄，值自己填。部署只替换代码和静态资源，已经写进 Worker 的 secret 不会被覆盖。
 
 ## 数据来源
 
-总览和站点详情走 Cloudflare 的 GraphQL 一个端点，六段查询挂在同一次请求里：按天的准数、按站点按天的请求、按天的状态码、今日按路径、昨日同期、昨日按站点。免费计划拿不到 TTFB 分位，P95 这格固定是横杠。
+总览与站点详情走 Cloudflare 的 GraphQL 一个端点，六段查询挂在同一次请求里：按天的准数、按站点按天的请求、按天的状态码、今日按路径、昨日同期、昨日按站点。免费计划拿不到 TTFB 分位，P95 那格固定是横杠。
 
 状态判定和错误率分开算：
 
-- 错误率 = (4xx + 5xx) / 请求数，页面上拆成两条显示，因为 4xx 大半是扫描器在试路径。
-- 站点是否在线、可用率，只看 5xx。
+- 错误率 = (4xx + 5xx) / 请求数，页面上拆成两条，因为 4xx 大半是扫描器在试路径。
+- 站点是否在线、可用率，只看 5xx；可用率按 `1 - 5xx / 请求数`。
 - 日界是 UTC，页面标注「日界按 UTC」，早上八点前算前一天。
 
-探测走另一条线：`*/5 * * * *` 的 cron 依次请求五个子域，把 `{at, probes:[{id,status,ms}]}` 追加进 KV 的 `health` 键，30 天封顶。门户的站群状态读 `GET /public/status`——这条路径在 Access 覆盖范围之外，因为门户是公开的，不能要求登录。
+探测走另一条线：`*/5 * * * *` 的 cron 依次请求五个子域，把 `{at, probes:[{id,status,ms}]}` 追加进 KV 的 `health` 键，30 天封顶。门户的站群状态读 `GET /public/status`——这条路径在 Access 覆盖之外，门户是公开的，不能要求登录。
+
+接口一共五条：
+
+| 路径 | 说明 |
+| --- | --- |
+| `GET /api/overview` | 总览：总量、错误率、五日曲线、各站摘要 |
+| `GET /api/sites/:id` | 站点详情：按日明细、路径分布、可用率 |
+| `GET /api/cloudflare` | 云上配置视图，目前是样例数据 |
+| `GET /api/monitor` | 探测历史，取 KV 里最近若干轮 |
+| `POST /api/monitor/probe` | 手动触发一轮探测 |
+| `GET /public/status` | 公开的站群在线状态，Access 之外 |
+
+错误体统一 `{"error":"unauthorized" | "not_found" | "upstream"}`。
 
 ## 云上设置
 
@@ -94,7 +175,7 @@ Workers & Pages → `veranda` → Settings → Domains & Routes，绑 `www.guohv
 
 Zero Trust → Access → Applications → Add an application → Self-hosted，域名填 `www.guohv.com`，路径四条都要加：
 
-```
+```text
 www.guohv.com/console
 www.guohv.com/console/*
 www.guohv.com/api
@@ -183,9 +264,9 @@ Zero Trust → 可重用组件 → 自定义页面 →「访问登录页面」�
 仓库 → Settings → Secrets and variables → Actions → New repository secret，两条：
 
 - `CLOUDFLARE_API_TOKEN`：上一步的令牌值
-- `CLOUDFLARE_ACCOUNT_ID`：`24e0bc798b7517398f22ce9dfd3bde8c`
+- `CLOUDFLARE_ACCOUNT_ID`：账号 id，控制台首页右下角或 URL 里那串
 
-放 Secrets 而不是写进仓库，是因为 Actions 只在运行时注入、日志里自动打码，代码里永远看不到。仓库是私有的，但公开之后这条尤其重要。
+放 Secrets 而不是写进仓库，是因为 Actions 只在运行时注入、日志里自动打码，代码里永远看不到。
 
 **第三步，推一次代码。**
 
@@ -206,10 +287,20 @@ cd worker
 npx wrangler deploy
 ```
 
-`build` 的产物必须先在 `dist/` 里，`deploy` 才拿得到。部署只换代码和静态资源，已经写进 Worker 的 secret（比如取数那个 `CF_API_TOKEN`）不会被覆盖，KV 里的历史数据也照旧。线上跑起来之后，`https://www.guohv.com/` 应该能看到五个站的状态，控制台要过 Access 登录。
+`build` 的产物必须先在 `dist/` 里，`deploy` 才拿得到。线上跑起来之后，`https://www.guohv.com/` 应该能看到五个站的状态，控制台要过 Access 登录。
 
-Cloudflare 上踩过的坑都记在 `docs/云上笔记.md`，界面路径、字段名弃用、采样系数、日界、令牌权限这些都在那儿。
+## 分支发布
+
+- `main` 是线上，受保护：只能通过 PR 合并，不能直推，也不许强推、不许删。
+- `develop` 是日常，随便推，只跑检查不发版。
+- 两个分支之外不留别的分支，做功能先开分支，合完就删。
+
+## 项目状态
+
+- 线上与 `main` 同源，每次合并由流水线发布。
+- 控制台三页里，`/api/cloudflare` 还是样例数据，云上配置的展示留到后面接真实接口。
+- 站点详情的 `releases`、`incidents` 两段结构在，数据恒为空。
 
 ## 开源许可
 
-MIT
+MIT，见 [LICENSE](LICENSE)。
