@@ -33,6 +33,12 @@
     "ACCESS_AUD": "58195ebd70fb74a3663a922218f9a83575721d812fe371966ffce3f2fcc25275",
 
     // 只给本地开的口子，线上永远留空
-    "DEV_BYPASS": ""
-  }
+    "DEV_BYPASS": "",
+
+    // 总览的取数范围，就 guohv.com 这一个 zone
+    "CF_ZONE_ID": "8d4033fab8a4b7e2e9861cbfea2872f1"
+  },
+
+  // 只有 Analytics 只读，建好之后 wrangler secret put CF_API_TOKEN
+  "secrets": { "required": ["CF_API_TOKEN"] }
 }

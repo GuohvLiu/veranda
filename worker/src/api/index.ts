@@ -1,13 +1,22 @@
 import { Hono } from "hono";
 import { accessGuard } from "../middleware/access";
 import { buildMonitor, runRound } from "../monitor/store";
-import { cloudflare, overview, site } from "./mock";
+import { cloudflare, site } from "./mock";
+import { overviewOf } from "./stats";
 
 const api = new Hono<{ Bindings: Env }>();
 
 api.use("*", accessGuard);
 
-api.get("/overview", (c) => c.json(overview()));
+// 取不到就照实说取不到，宁可页面报错也不拿样例顶上
+api.get("/overview", async (c) => {
+  try {
+    return c.json(await overviewOf(c.env));
+  } catch (err) {
+    console.error("overview failed", err);
+    return c.json({ error: "upstream" }, 502);
+  }
+});
 
 api.get("/sites/:id", (c) => {
   const detail = site(c.req.param("id"));

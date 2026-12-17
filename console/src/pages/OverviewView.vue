@@ -10,9 +10,22 @@ import { useApi } from "../composables/useApi";
 import { sites } from "../config";
 import { text } from "../config/text";
 import { fmtAgo, fmtClock, fmtCount, fmtPct, fmtWhen } from "../utils/format";
-import type { Overview, QuotaRow, SiteRow } from "@shared/api";
+import type { Monitor, Overview, QuotaRow } from "@shared/api";
 
 const { data, loading, error } = useApi<Overview>("/api/overview");
+
+// 顶上那盏灯不能凭站点个数拍，得看探测那边到底通没通
+const health = useApi<Monitor>("/api/monitor");
+
+const probe = computed(() => {
+  const rows = health.data.value?.rows ?? [];
+  const down = rows.filter((r) => r.verdict === "fail").length;
+  const known = rows.filter((r) => r.verdict !== "none").length;
+
+  if (!known) return { label: text.overview.probing, tone: "idle" as const };
+  if (down > 0) return { label: text.overview.offline(down), tone: "bad" as const };
+  return { label: text.overview.online(rows.length), tone: "ok" as const };
+});
 
 const columns = [
   { key: "host", label: text.overview.table.site, align: "left" as const },
@@ -22,19 +35,21 @@ const columns = [
   { key: "status", label: text.overview.table.status }
 ];
 
-// 判状态就两条线：错误率过千分之三、P95 过 200 毫秒
-const tone = (row: SiteRow) => (row.errorRate > 0.003 || row.p95 > 200 ? "warn" : "ok");
-
 const rows = computed(() =>
-  (data.value?.sites ?? []).map((r) => ({
-    id: r.id,
-    host: sites.find((s) => s.id === r.id)?.host ?? r.id,
-    requests: fmtCount(r.requests),
-    errorRate: fmtPct(r.errorRate),
-    p95: `${r.p95} ${text.common.ms}`,
-    status: tone(r),
-    statusLabel: tone(r) === "ok" ? text.overview.status.ok : text.overview.status.warn
-  }))
+  (data.value?.sites ?? []).map((r) => {
+    // 判状态就两条线：错误率过千分之三、P95 过 200 毫秒。
+    // 免费计划拿不到 P95，null 当没超标；一整天没量就别急着说正常
+    const label = !r.requests ? "none" : r.errorRate > 0.003 || (r.p95 ?? 0) > 200 ? "warn" : "ok";
+    return {
+      id: r.id,
+      host: sites.find((s) => s.id === r.id)?.host ?? r.id,
+      requests: fmtCount(r.requests),
+      errorRate: fmtPct(r.errorRate),
+      p95: r.p95 === null ? "—" : `${r.p95} ${text.common.ms}`,
+      status: label === "none" ? "idle" : label,
+      statusLabel: text.overview.status[label]
+    };
+  })
 );
 
 const usedPct = (q: QuotaRow) => (q.limit ? (q.used / q.limit) * 100 : 0);
@@ -49,7 +64,7 @@ const barTone = (q: QuotaRow) => (usedPct(q) >= 100 ? "red" : usedPct(q) >= 80 ?
   <template v-else-if="data">
     <div class="lead">
       <span class="range">{{ text.overview.range }}</span>
-      <StatusPill :label="text.overview.online(sites.length)" tone="ok" />
+      <StatusPill :label="probe.label" :tone="probe.tone" />
     </div>
 
     <div class="kpis">
@@ -63,7 +78,7 @@ const barTone = (q: QuotaRow) => (usedPct(q) >= 100 ? "red" : usedPct(q) >= 80 ?
       <KpiCard
         :label="text.overview.kpi.traffic"
         :value="data.totals.traffic"
-        :unit="'GB'"
+        :unit="data.totals.trafficUnit"
         :note="text.overview.kpi.noDownload"
         :delta="text.overview.kpi.cacheHit(fmtPct(data.totals.cacheHit, 1))"
         tone="flat"
@@ -73,16 +88,16 @@ const barTone = (q: QuotaRow) => (usedPct(q) >= 100 ? "red" : usedPct(q) >= 80 ?
         :value="(data.totals.errorRate * 100).toFixed(2)"
         :unit="'%'"
         :note="text.overview.kpi.fiveAndFour"
-        :delta="text.overview.move(data.totals.moves.errorRate, text.overview.kpi.weekLow)"
+        :delta="text.overview.movePoint(data.totals.moves.errorRate)"
         tone="up"
       />
       <KpiCard
         :label="text.overview.kpi.p95"
-        :value="data.totals.p95"
-        :unit="text.common.ms"
-        :note="text.overview.kpi.edge"
-        :delta="text.overview.move(data.totals.moves.p95, text.overview.kpi.slowerAt('beehive'))"
-        tone="down"
+        :value="data.totals.p95 ?? '—'"
+        :unit="data.totals.p95 === null ? '' : text.common.ms"
+        :note="text.overview.kpi.noP95"
+        :delta="data.totals.moves.p95 === null ? '' : text.overview.move(data.totals.moves.p95, text.overview.kpi.vsYesterday)"
+        tone="flat"
       />
     </div>
 
@@ -105,7 +120,7 @@ const barTone = (q: QuotaRow) => (usedPct(q) >= 100 ? "red" : usedPct(q) >= 80 ?
             <span class="cell"> <i :style="{ background: `var(--site-${row.id})` }"></i>{{ row.host }} </span>
           </template>
           <template #status="{ row }">
-            <StatusPill :label="String(row.statusLabel)" :tone="row.status as 'ok' | 'warn'" />
+            <StatusPill :label="String(row.statusLabel)" :tone="row.status as 'ok' | 'warn' | 'idle'" />
           </template>
         </DataTable>
       </BaseCard>
@@ -116,21 +131,28 @@ const barTone = (q: QuotaRow) => (usedPct(q) >= 100 ? "red" : usedPct(q) >= 80 ?
           <span class="sub">{{ text.overview.quota.range }}</span>
         </div>
 
-        <div v-for="q in data.quotas" :key="q.key" class="quota">
-          <div class="q-top">
-            <span>{{ text.overview.quota.name(q.key) }}</span>
-            <span class="num">{{ fmtCount(q.used) }} / {{ fmtCount(q.limit) }} {{ q.unit }}</span>
+        <p v-if="!data.quotas.length && !data.forecasts.length" class="empty">
+          {{ text.common.empty }}
+        </p>
+        <template v-else>
+          <div v-for="q in data.quotas" :key="q.key" class="quota">
+            <div class="q-top">
+              <span>{{ text.overview.quota.name(q.key) }}</span>
+              <span class="num">{{ fmtCount(q.used) }} / {{ fmtCount(q.limit) }} {{ q.unit }}</span>
+            </div>
+            <MeterBar :value="usedPct(q)" :tone="barTone(q)" />
           </div>
-          <MeterBar :value="usedPct(q)" :tone="barTone(q)" />
-        </div>
 
-        <p class="note">{{ text.overview.quota.note }}</p>
+          <p v-if="data.quotas.length" class="note">{{ text.overview.quota.note }}</p>
 
-        <p class="forecast-title">{{ text.overview.quota.forecast }}</p>
-        <div v-for="f in data.forecasts" :key="f.key" class="forecast">
-          <span>{{ text.overview.quota.name(f.key) }}</span>
-          <b :class="f.tone">{{ f.text }}</b>
-        </div>
+          <template v-if="data.forecasts.length">
+            <p class="forecast-title">{{ text.overview.quota.forecast }}</p>
+            <div v-for="f in data.forecasts" :key="f.key" class="forecast">
+              <span>{{ text.overview.quota.name(f.key) }}</span>
+              <b :class="f.tone">{{ f.text }}</b>
+            </div>
+          </template>
+        </template>
       </BaseCard>
     </div>
 
@@ -142,7 +164,8 @@ const barTone = (q: QuotaRow) => (usedPct(q) >= 100 ? "red" : usedPct(q) >= 80 ?
           <span class="count">{{ text.overview.alerts.count(data.alerts.length) }}</span>
         </div>
 
-        <ul class="alerts">
+        <p v-if="!data.alerts.length" class="empty">{{ text.common.empty }}</p>
+        <ul v-else class="alerts">
           <li v-for="(a, i) in data.alerts" :key="i">
             <span class="tag">{{ text.overview.alerts.level[a.level] }}</span>
             <span class="txt">{{ a.text }}</span>
@@ -156,7 +179,8 @@ const barTone = (q: QuotaRow) => (usedPct(q) >= 100 ? "red" : usedPct(q) >= 80 ?
           <h2>{{ text.overview.releases.title }}</h2>
         </div>
 
-        <ul class="releases">
+        <p v-if="!data.releases.length" class="empty">{{ text.common.empty }}</p>
+        <ul v-else class="releases">
           <li v-for="r in data.releases" :key="r.sha">
             <i :style="{ background: `var(--site-${r.id})` }"></i>
             <div>
@@ -177,6 +201,13 @@ const barTone = (q: QuotaRow) => (usedPct(q) >= 100 ? "red" : usedPct(q) >= 80 ?
 .state {
   padding: 60px 0;
   font-size: 12.5px;
+  color: var(--v-faint);
+  text-align: center;
+}
+
+.empty {
+  padding: 18px 0;
+  font-size: 11.5px;
   color: var(--v-faint);
   text-align: center;
 }

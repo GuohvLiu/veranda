@@ -3,7 +3,8 @@ export const text = {
   common: {
     loading: "加载中",
     failed: "没拿到数据",
-    ms: "ms"
+    ms: "ms",
+    empty: "还没接上数据"
   },
   nav: {
     overview: "概况总览",
@@ -21,9 +22,15 @@ export const text = {
     backOverview: "回总览"
   },
   overview: {
-    range: "最近 24 小时 · 全站群",
+    range: "今日累计 · 日界按 UTC",
     online: (n: number) => `${n} 个站点全部在线`,
-    move: (v: number, note: string) => `${v >= 0 ? "↑" : "↓"} ${Math.abs(v)}%，${note}`,
+    offline: (n: number) => `${n} 个站点连不上`,
+    probing: "在线状态待探测",
+    // 昨日同一时段还没量的时候算不出涨跌，给个横杠比瞎猜好
+    move: (v: number | null, note: string) =>
+      v === null ? "—" : `${v >= 0 ? "↑" : "↓"} ${Math.abs(v)}%，${note}`,
+    // 错误率比的是百分点，挂个百分号会让人当成相对涨幅
+    movePoint: (v: number | null) => (v === null ? "—" : `${v >= 0 ? "↑" : "↓"} ${Math.abs(v)} 个百分点`),
     kpi: {
       requests: "今日请求",
       traffic: "今日出站流量",
@@ -34,9 +41,7 @@ export const text = {
       noDownload: "不含下载",
       cacheHit: (v: string) => `缓存命中 ${v}`,
       fiveAndFour: "5xx 与 4xx",
-      weekLow: "近 7 天最低",
-      edge: "边缘响应",
-      slowerAt: (site: string) => `${site} 偏高`
+      noP95: "免费计划不提供"
     },
     trend: {
       title: "请求量",
@@ -51,7 +56,8 @@ export const text = {
     },
     status: {
       ok: "正常",
-      warn: "偏慢"
+      warn: "需留意",
+      none: "无流量"
     },
     quota: {
       title: "Cloudflare 用量",

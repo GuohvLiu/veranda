@@ -1,25 +1,30 @@
 // 前后端只认这里的形状。改这个文件等于改契约，两边一起改，
 // 别在前端自己拍一个 interface 出来
 
+// p95 是 number | null：TTFB 分位只有付费计划给得出来，
+// 免费计划问就是没权限，前端遇到 null 显示一个横杠
 export interface SiteRow {
   id: string;
   requests: number;
   errorRate: number;
-  p95: number;
+  p95: number | null;
 }
 
+// 跟昨日同一时段比，昨儿那个点还没有量就算不出来，给 null
 export interface KnownMoves {
-  requests: number;
-  traffic: number;
-  errorRate: number;
-  p95: number;
+  requests: number | null;
+  traffic: number | null;
+  errorRate: number | null;
+  p95: number | null;
 }
 
 export interface OverviewTotals {
   requests: number;
   traffic: number;
+  // 个人站一天也就几兆，光写 GB 会全是 0.00，单位跟着量级走
+  trafficUnit: "GB" | "MB";
   errorRate: number;
-  p95: number;
+  p95: number | null;
   cacheHit: number;
   moves: KnownMoves;
 }

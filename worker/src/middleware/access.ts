@@ -95,7 +95,7 @@ export const accessGuard: MiddlewareHandler<{ Bindings: Env }> = async (c, next)
 
   // 本地没有 Access 那一层，靠 .dev.vars 打开这条旁路。
   // 线上不设这个值，缺配置就直接挡，宁可打不开也不要敞着
-  if (dev === "1") {
+  if (String(dev) === "1") {
     await next();
     return;
   }

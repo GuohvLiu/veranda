@@ -2,7 +2,7 @@
   "name": "Veranda",
   "wordmark": "GUOHV",
   "wordmarkSuffix": "COM",
-  "consoleName": "Veranda 控制台",
+  "consoleName": "GUOHV 控制台",
   "tagline": "一个入口，管住所有子域",
   "description": "所有子域一个入口：流量、配额、证书、发布。跑在 Cloudflare Workers 上，不依赖数据库。",
   "lang": "zh-CN",
