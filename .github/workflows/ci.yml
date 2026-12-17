@@ -5,8 +5,13 @@ on:
     branches: [main, develop]
   pull_request:
 
+# 同一个分支连着推，前面那次还没跑完就让位，免得两次部署抢同一个 Worker
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,3 +25,27 @@ jobs:
       - run: npm run lint
       - run: npm run check
       - run: npm run build
+
+  deploy:
+    # 只在 main 上、且上面那关全过了才出手；PR 和 develop 只验证不发布
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # wrangler.jsonc 在 worker 里，它写的 ../dist 也相对这个目录
+          workingDirectory: worker
+          command: deploy

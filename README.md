@@ -103,6 +103,12 @@ www.guohv.com/api/*
 
 少一条就是「页面进得去、接口 401」。策略建一条 `only-liu`，动作 Allow，条件 Emails 等于 `liu@guohv.com`。会话时长 24 小时。
 
+为什么是四条不是一条：Access 的路径规则里 `/console` 和 `/console/*` 是两回事，前者管空路径，后者管子路径下的资源，只写带星号那条，直接敲 `/console` 会被放过去；`/api` 同理。
+
+为什么接口必须一起挡：打包出来的前端只是壳子，所有数据都走 `/api`。只挡页面不挡接口，等于把数据留在明面上。
+
+为什么策略只留一个邮箱：进控制台的只有一个人，多一个身份就多一条能被试的路。24 小时会话是折中——换机器、清 Cookie 之后不用天天收验证码，再长就没什么意义了。
+
 建完在应用概览里抄两个值填进 `wrangler.jsonc`：Application Audience (AUD) 和团队域。
 
 ### 取数令牌
@@ -121,6 +127,12 @@ Get-Content -Raw .\cf-analytics-token.txt | npx wrangler secret put CF_API_TOKEN
 ```
 
 起点选 Zone 之后，可选列表里只剩区域级权限，账户级的压根不出现；要账户级得「添加新策略」再挂一条。
+
+为什么只勾一条 Analytics 读取：Worker 查数据只走这一个接口，写 KV 走的是 binding 不走 API，不需要任何权限。收窄到一条之后，这个令牌真漏出去，别人也只拿得到访问统计。
+
+为什么不复用本机 `wrangler` 那份登录凭据：那份是本机 OAuth 的产物，会随刷新失效，权限也比这里需要的大得多，而且它只活在用户目录里，进不了 Worker 的 secret。
+
+为什么留「无过期时间」：这是只读令牌，自动过期的麻烦（忘了换、监控悄悄停摆）比收益大。真要收紧，在控制台改过期时间后重灌一次 secret 就行。
 
 ### 严格传输
 
@@ -143,7 +155,49 @@ Zero Trust → 可重用组件 → 自定义页面 →「访问登录页面」�
 
 这里的名称同时决定登录页标题和 App Launcher 的抬头。`Zero Trust → 设置` 里那栏是「团队域」，管的是 `goohv.cloudflareaccess.com` 的前缀，改它会连带 IdP 和客户端一起换，跟组织名不是一回事。
 
-## 部署
+## 自动部署
+
+推上 main 就上线，不用再在本地敲命令。
+
+流程是两段：`check` 干活（装依赖、lint、类型检查、构建），过了之后 `deploy` 才跑，重新构建一次再交给 `wrangler deploy`。`develop` 和 PR 只走到 `check`，不碰线上——避免一个还在改的分支把站挂掉。`concurrency` 按分支分组并开了 `cancel-in-progress`，同一个分支连推几次，前面那次直接让位，否则两次部署会抢同一个 Worker，后完成的那次反而覆盖掉新的。
+
+### 一次配置
+
+**第一步，在 Cloudflare 建一个部署令牌。**
+
+头像 → API 凭据 → API 令牌 → 创建令牌 → 从头开始 Custom。这个令牌和取数那个不是一回事：取数只需要读分析数据，部署要动 Worker 本身，所以另建一个，失败或泄漏时能单独吊销，不用连累另一个。
+
+权限四项，一项都不能少：
+
+| 权限 | 级别 | 少了会怎样 |
+| --- | --- | --- |
+| Workers Scripts → 编辑 | 账户 | 传不上去，第一步就 403 |
+| Workers KV Storage → 编辑 | 账户 | `wrangler` 会先核对 `HEALTH` 这个绑定，核对不过就拒绝部署 |
+| Workers Routes → 编辑 | 区域 `guohv.com` | 无法绑定 `www.guohv.com` 这个自定义域 |
+| Account Settings → 读取 | 账户 | `wrangler` 读不到账号信息，报找不到账号 |
+
+资源范围上，前两项和最后一项选「整个账户」，`Workers Routes` 选「特定区域 → guohv.com」。建完把值复制走，页面刷新就没了。
+
+**第二步，塞进 GitHub 仓库。**
+
+仓库 → Settings → Secrets and variables → Actions → New repository secret，两条：
+
+- `CLOUDFLARE_API_TOKEN`：上一步的令牌值
+- `CLOUDFLARE_ACCOUNT_ID`：`24e0bc798b7517398f22ce9dfd3bde8c`
+
+放 Secrets 而不是写进仓库，是因为 Actions 只在运行时注入、日志里自动打码，代码里永远看不到。仓库是私有的，但公开之后这条尤其重要。
+
+**第三步，推一次代码。**
+
+`push` 到 main 就会触发。Actions 页面上能看到两段任务依次跑，`deploy` 那段的末尾会打印新版本 ID 和绑定到的域名。
+
+### 为什么不用登录态
+
+本地 `npx wrangler deploy` 靠的是浏览器登录留下的 OAuth 凭据，存在用户目录里。这套东西进不了 CI：没有浏览器给它授权，刷新之后还会失效。API Token 是给机器用的，能随时吊销、权限可以收窄到刚好够用，所以流水线上只认它。
+
+### 手动兜底
+
+Token 没配好或者 Cloudflare 抽风时，本地照样能发：
 
 ```powershell
 npm run check
@@ -152,10 +206,10 @@ cd worker
 npx wrangler deploy
 ```
 
-`build` 的产物必须先在 `dist/` 里，`deploy` 才拿得到。重新部署不会冲掉已经写好的 secret。线上跑起来之后，`https://www.guohv.com/` 应该能看到五个站的状态，控制台要过 Access 登录。
+`build` 的产物必须先在 `dist/` 里，`deploy` 才拿得到。部署只换代码和静态资源，已经写进 Worker 的 secret（比如取数那个 `CF_API_TOKEN`）不会被覆盖，KV 里的历史数据也照旧。线上跑起来之后，`https://www.guohv.com/` 应该能看到五个站的状态，控制台要过 Access 登录。
 
-Cloudflare 上踩过的坑都记在 `docs/云上笔记.md`，界面路径、字段名弃用、采样系数、日界这些都在那儿。
+Cloudflare 上踩过的坑都记在 `docs/云上笔记.md`，界面路径、字段名弃用、采样系数、日界、令牌权限这些都在那儿。
 
-## 许可
+## 开源许可
 
 MIT
