@@ -175,7 +175,7 @@ export function cloudflare(): Cloudflare {
   return {
     at: stamp(),
     zone: "guohv.com",
-    plan: "免费计划",
+    plan: "Free Website",
     account: "guohv",
     range: "近 30 天",
     cards: quotaCards,
