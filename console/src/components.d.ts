@@ -18,11 +18,11 @@ declare module 'vue' {
     ElConfigProvider: typeof import('element-plus/es')['ElConfigProvider']
     ElDrawer: typeof import('element-plus/es')['ElDrawer']
     ElIcon: typeof import('element-plus/es')['ElIcon']
-    ExtraPanel: typeof import('./components/ExtraPanel.vue')['default']
     IconButton: typeof import('./components/ui/IconButton.vue')['default']
     QuotaCard: typeof import('./components/QuotaCard.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SkeletonView: typeof import('./components/SkeletonView.vue')['default']
     StatusBar: typeof import('./components/StatusBar.vue')['default']
     TrendChart: typeof import('./components/TrendChart.vue')['default']
   }

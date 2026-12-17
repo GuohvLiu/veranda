@@ -5,6 +5,7 @@ import DataTable from "@shared/components/DataTable.vue";
 import MeterBar from "@shared/components/MeterBar.vue";
 import StatusPill from "@shared/components/StatusPill.vue";
 import QuotaCard from "../components/QuotaCard.vue";
+import SkeletonView from "../components/SkeletonView.vue";
 import { useApi } from "../composables/useApi";
 import { text } from "../config/text";
 import { fmtWhen } from "../utils/format";
@@ -68,7 +69,7 @@ const certTone = (t?: string) => (t as "ok" | "warn" | "bad" | "idle") ?? "idle"
 </script>
 
 <template>
-  <p v-if="loading" class="state">{{ text.common.loading }}</p>
+  <SkeletonView v-if="loading" :kpis="6" :rows="3" />
   <p v-else-if="error" class="state">{{ text.common.failed }}</p>
 
   <template v-else-if="data">

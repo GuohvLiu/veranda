@@ -1,8 +1,8 @@
 // 前后端只认这里的形状。改这个文件等于改契约，两边一起改，
 // 别在前端自己拍一个 interface 出来
 
-// p95 是 number | null：分位耗时上游不保证给，取不到就是 null。
-// 前端把 null 当成「这一项没有」，整格整列都不出现，不拿横杠占着位置
+// 这里的字段都是真能拿到数的。拿不到的东西不进契约，
+// 免得界面上留一列全是横杠、一格永远空着
 export interface SiteRow {
   id: string;
   requests: number;
@@ -10,7 +10,6 @@ export interface SiteRow {
   // 4xx 多是扫描器敲门，5xx 才是站点自己的事，分开给前端
   errors5xx: number;
   errors4xx: number;
-  p95: number | null;
 }
 
 // 跟昨日同一时段比，昨儿那个点还没有量就算不出来，给 null
@@ -18,7 +17,6 @@ export interface KnownMoves {
   requests: number | null;
   traffic: number | null;
   errorRate: number | null;
-  p95: number | null;
 }
 
 export interface OverviewTotals {
@@ -29,16 +27,8 @@ export interface OverviewTotals {
   errorRate: number;
   errorRate5xx: number;
   errorRate4xx: number;
-  p95: number | null;
   cacheHit: number;
   moves: KnownMoves;
-}
-
-export interface QuotaRow {
-  key: string;
-  used: number;
-  limit: number;
-  unit: string;
 }
 
 export interface TrendSeries {
@@ -46,35 +36,12 @@ export interface TrendSeries {
   values: number[];
 }
 
-export interface AlertItem {
-  level: "quota" | "cert" | "config" | "perf";
-  text: string;
-  at: string;
-}
-
-export interface ReleaseItem {
-  id: string;
-  sha: string;
-  at: string;
-  text: string;
-}
-
-export interface ForecastItem {
-  key: string;
-  text: string;
-  tone: "ok" | "warn" | "bad";
-}
-
 export interface Overview {
   at: string;
   totals: OverviewTotals;
   sites: SiteRow[];
-  quotas: QuotaRow[];
   dates: string[];
   trend: TrendSeries[];
-  alerts: AlertItem[];
-  releases: ReleaseItem[];
-  forecasts: ForecastItem[];
 }
 
 export interface SiteKpi {
@@ -82,7 +49,6 @@ export interface SiteKpi {
   errorRate: number;
   errors: number;
   errors5xx: number;
-  p95: number | null;
   availability: number;
   lowDay: number;
   move: number | null;
@@ -99,59 +65,10 @@ export interface StatusSlice {
   count: number;
 }
 
+// 路径表只报有多少请求。路径级的错误数和耗时上游不给，别摆一列横杠在那儿
 export interface PathRow {
   path: string;
   requests: number;
-  // 路径级的错误数与分位同样拿不到，给 null 让前端打横杠
-  errors: number | null;
-  p95: number | null;
-}
-
-export interface SiteRelease {
-  sha: string;
-  state: "ok" | "rollback";
-  seconds: number;
-  at: string;
-  text: string;
-}
-
-export interface Incident {
-  at: string;
-  tone: "warn" | "bad";
-  text: string;
-}
-
-// 站点独有的那块靠 extras 传，里面给什么渲染什么，
-// 前端不用认识站点 id，加第六个站也不用改页面
-export interface ExtraStat {
-  label: string;
-  value: string;
-  note?: string;
-}
-
-export interface ExtraMeter {
-  label: string;
-  value: number;
-  max: number;
-  text: string;
-  tone?: "brand" | "amber" | "red";
-}
-
-export interface ExtraRow {
-  label: string;
-  value: string;
-  note?: string;
-}
-
-export interface ExtraBlock {
-  key: string;
-  title: string;
-  hint?: string;
-  link?: { label: string; href: string };
-  stats?: ExtraStat[];
-  meters?: ExtraMeter[];
-  rows?: ExtraRow[];
-  note?: string;
 }
 
 export interface SiteDetail {
@@ -161,9 +78,6 @@ export interface SiteDetail {
   week: DayPair[];
   status: StatusSlice[];
   paths: PathRow[];
-  extras: ExtraBlock[];
-  releases: SiteRelease[];
-  incidents: Incident[];
 }
 
 // ---------- Cloudflare ----------

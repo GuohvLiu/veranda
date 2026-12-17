@@ -270,7 +270,7 @@ function topPaths(rows: HostPath[], host: string): PathRow[] {
   return [...acc.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, TOP_PATHS)
-    .map(([path, hits]) => ({ path, requests: Math.round(hits), errors: null, p95: null }));
+    .map(([path, hits]) => ({ path, requests: Math.round(hits) }));
 }
 
 export async function overviewOf(env: Env): Promise<Overview> {
@@ -304,8 +304,7 @@ export async function overviewOf(env: Env): Promise<Overview> {
     requests: bump(requests, Math.round(wasHits)),
     traffic: wasHits > 0 ? bump(bytes, wasBytes) : null,
     // 错误率给的是百分点差，不是相对涨幅
-    errorRate: wasHits > 0 ? Number(((errorRate - wasErrorRate) * 100).toFixed(2)) : null,
-    p95: null
+    errorRate: wasHits > 0 ? Number(((errorRate - wasErrorRate) * 100).toFixed(2)) : null
   };
 
   const rows: SiteRow[] = sites.map((site) => {
@@ -315,9 +314,7 @@ export async function overviewOf(env: Env): Promise<Overview> {
       requests: Math.round(today.get(site.host) ?? 0),
       errorRate: Number(share(t.s4 + t.s5, t.hits).toFixed(4)),
       errors5xx: Math.round(t.s5),
-      errors4xx: Math.round(t.s4),
-      // 这轮查询里没有分位那一组，字段先给 null，前端按「没有这一项」处理
-      p95: null
+      errors4xx: Math.round(t.s4)
     };
   });
 
@@ -338,18 +335,12 @@ export async function overviewOf(env: Env): Promise<Overview> {
       // 4xx 大半是扫描器敲门，5xx 才是站点自己的事，分成两条给页面
       errorRate5xx: Number(share(all.s5, all.hits).toFixed(4)),
       errorRate4xx: Number(share(all.s4, all.hits).toFixed(4)),
-      p95: null,
       cacheHit: Number(share(cached, requests).toFixed(3)),
       moves
     },
     sites: rows,
-    // 用量、告警、发布、预测四块还没接真源，先空着，页面各给一句占位
-    quotas: [],
     dates,
-    trend,
-    alerts: [],
-    releases: [],
-    forecasts: []
+    trend
   };
 }
 
@@ -402,7 +393,6 @@ export async function detailOf(env: Env, id: string): Promise<SiteDetail | null>
     errorRate: Number(share(errors, requests).toFixed(4)),
     errors,
     errors5xx: Math.round(now.s5),
-    p95: null,
     availability,
     lowDay: Number(lowDay.toFixed(6)),
     move: bump(requests, Math.round(was))
@@ -415,16 +405,11 @@ export async function detailOf(env: Env, id: string): Promise<SiteDetail | null>
       requests,
       errorRate: kpi.errorRate,
       errors5xx: kpi.errors5xx,
-      errors4xx: Math.round(now.s4),
-      p95: null
+      errors4xx: Math.round(now.s4)
     },
     kpi,
     week,
     status,
-    paths: topPaths(s.payload.byPath, site.host),
-    // 站点独有的块、发布记录、事故都还没有真源，页面各给一句占位
-    extras: [],
-    releases: [],
-    incidents: []
+    paths: topPaths(s.payload.byPath, site.host)
   };
 }

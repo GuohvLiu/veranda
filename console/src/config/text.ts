@@ -11,7 +11,7 @@ export const text = {
     cloudflare: "赛博活佛",
     monitor: "系统监控",
     group: "全部站点",
-    back: "回门户"
+    back: "返回主页"
   },
   console: {
     menu: "菜单",
@@ -30,12 +30,12 @@ export const text = {
     move: (v: number | null, note: string) =>
       v === null ? "—" : `${v >= 0 ? "↑" : "↓"} ${Math.abs(v)}%，${note}`,
     // 错误率比的是百分点，挂个百分号会让人当成相对涨幅
-    movePoint: (v: number | null) => (v === null ? "—" : `${v >= 0 ? "↑" : "↓"} ${Math.abs(v)} 个百分点`),
+    movePoint: (v: number | null) =>
+      v === null ? "—" : `${v >= 0 ? "↑" : "↓"} ${Math.abs(v)} 个百分点`,
     kpi: {
       requests: "今日请求",
       traffic: "今日出站流量",
       errorRate: "错误率",
-      p95: "P95 延迟",
       since: (t: string) => `截至 ${t}`,
       vsYesterday: "较昨日同一时段",
       noDownload: "不含下载",
@@ -52,44 +52,12 @@ export const text = {
       site: "站点",
       requests: "今日请求",
       errorRate: "错误率",
-      p95: "P95",
       status: "状态"
     },
     status: {
       ok: "正常",
       warn: "需留意",
       none: "无流量"
-    },
-    quota: {
-      title: "Cloudflare 用量",
-      range: "近 30 天",
-      note: "配额按 UTC 日历重置，北京时间早上 8 点。以后加站点不会多花钱，只多占这些额度。",
-      forecast: "按当前增速估算",
-      name: (key: string): string =>
-        (
-          ({
-            workers_requests: "Workers 请求",
-            d1_read: "D1 读取行数",
-            d1_write: "D1 写入行数",
-            r2_storage: "R2 存储",
-            kv_read: "KV 读取",
-            builds: "构建次数"
-          }) as Record<string, string>
-        )[key] ?? key
-    },
-    alerts: {
-      title: "待处理",
-      sub: "影响可用性或配额",
-      count: (n: number) => `共 ${n} 项`,
-      level: {
-        quota: "配额",
-        cert: "证书",
-        config: "配置",
-        perf: "性能"
-      } as Record<string, string>
-    },
-    releases: {
-      title: "最近发布"
     }
   },
   site: {
@@ -100,9 +68,9 @@ export const text = {
     kpi: {
       requests: "今日请求",
       errorRate: "错误率",
-      p95: "P95 延迟",
       availability: "可用率 · 今日",
-      move: (v: number | null) => (v === null ? "—" : `${v >= 0 ? "↑" : "↓"} ${Math.abs(v)}%，较昨日同时段`),
+      move: (v: number | null) =>
+        v === null ? "—" : `${v >= 0 ? "↑" : "↓"} ${Math.abs(v)}%，较昨日同时段`,
       errors: (all: number, s5: number) => `共 ${all} 次，其中 ${s5} 次为 5xx`,
       lowDay: (v: string) => `最低的一天 ${v}`
     },
@@ -112,29 +80,12 @@ export const text = {
       requests: "请求",
       errors: "错误"
     },
-    extras: {
-      title: "站点自有",
-      sub: "文章数、卷数这类"
-    },
     status: {
       title: "状态码",
       sub: "今日",
       total: (n: string) => `共 ${n} 次`,
       path: "热门路径",
-      requests: "请求",
-      errors: "错误",
-      p95: "P95"
-    },
-    releases: {
-      title: "最近发布",
-      ok: "成功",
-      rollback: "已回滚",
-      seconds: (n: number) => `${n} 秒`
-    },
-    incidents: {
-      title: "最近异常",
-      sub: "连续 3 次探测失败才记一条",
-      count: (n: number) => `近 7 天共 ${n} 条`
+      requests: "请求"
     }
   },
   cloudflare: {
@@ -183,7 +134,7 @@ export const text = {
   },
   monitor: {
     lead: "Worker 每 5 分钟探一次，跑在边缘上，跟被探的站点分开",
-    refresh: "手动探一次",
+    refresh: "手动探测",
     done: "刚记下一轮",
     skipped: "一分钟内只留一轮，刚才那回已经记过了",
     notify: (email: string) => `告警收件人 ${email}`,
@@ -236,7 +187,11 @@ export const text = {
         { tone: "bad", title: "连续 3 次失败记红并发信", note: "一刻钟还没恢复才来打扰人" },
         { tone: "warn", title: "单次响应超过 400 ms 记慢", note: "偏慢的站常态就这样，不当故障" },
         { tone: "bad", title: "证书剩余不足 14 天发信", note: "等接上只读 token 才读得到" },
-        { tone: "bad", title: "GitHub Actions 定时失败", note: "这条走 GitHub 自己的邮件，不归这里" }
+        {
+          tone: "bad",
+          title: "GitHub Actions 定时失败",
+          note: "这条走 GitHub 自己的邮件，不归这里"
+        }
       ]
     },
     alerts: {

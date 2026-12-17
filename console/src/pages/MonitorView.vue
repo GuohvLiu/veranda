@@ -9,6 +9,7 @@ import { useApi } from "../composables/useApi";
 import { site } from "../config";
 import { text } from "../config/text";
 import { fmtClock, fmtWhen } from "../utils/format";
+import SkeletonView from "../components/SkeletonView.vue";
 
 const { data, loading, error, reload } = useApi<Monitor>("/api/monitor");
 
@@ -108,7 +109,7 @@ const cellTip = (at: string, ms: number | null) =>
 </script>
 
 <template>
-  <p v-if="loading" class="state">{{ text.common.loading }}</p>
+  <SkeletonView v-if="loading" :kpis="4" :rows="3" />
   <p v-else-if="error" class="state">{{ text.common.failed }}</p>
 
   <template v-else-if="data">
