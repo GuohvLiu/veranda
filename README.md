@@ -1,12 +1,10 @@
-# Veranda 门厅
-
-把几个子域收进一个门面，顺手盯着它们还活着没。门户公开，控制台只留一个人进。
+# Veranda 个人门户网站
 
 线上地址 [www.guohv.com](https://www.guohv.com/) · 控制台 [www.guohv.com/console](https://www.guohv.com/console)
 
 [![许可](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF-MIT-3b5bdb?style=flat-square)](LICENSE)[![ci](https://img.shields.io/github/actions/workflow/status/GuohvLiu/veranda/ci.yml?branch=main&label=ci&style=flat-square)](https://github.com/GuohvLiu/veranda/actions/workflows/ci.yml)[![Vue](https://img.shields.io/badge/Vue-3-42b883?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org)[![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)[![Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
 
-一个 Worker 干三件事：托管门户与控制台这两个静态前端、给控制台供数据、每五分钟探一次各站。没有数据库，状态压在一个 KV 键上。
+托管门户与控制台两个静态前端、五分钟探一次各站。没有数据库，状态放在一个 KV 键上。
 
 ## 目录一览
 
