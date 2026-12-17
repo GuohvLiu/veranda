@@ -124,10 +124,46 @@ function pct(nums: number[], p: number): number {
   return sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * p))];
 }
 
+// 五个站都挂在同一个区域下，共用的那张证书哪天到期，它们就哪天到期；
+// 一小时问一次够了，没必要每回打开页面都去戳一遍接口
+const CERT_TTL = 60 * 60 * 1000;
+const certCache: { at: number; days: number | null } = { at: 0, days: null };
+
+async function readCertDays(env: Env, now: number): Promise<number | null> {
+  if (now - certCache.at < CERT_TTL) return certCache.days;
+
+  try {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/zones/${env.CF_ZONE_ID}/ssl/certificate_packs?status=active`,
+      { headers: { authorization: `Bearer ${env.CF_API_TOKEN}` } }
+    );
+    const body = (await res.json()) as {
+      success?: boolean;
+      result?: { certificates?: { expires_on?: string }[] }[];
+    };
+    const stamps = (body.result ?? [])
+      .flatMap((p) => p.certificates ?? [])
+      .map((c) => (c.expires_on ? Date.parse(c.expires_on) : NaN))
+      .filter((t) => Number.isFinite(t));
+
+    // 先到期的那张才要紧，排在后面的不用管
+    const days = stamps.length ? Math.floor((Math.min(...stamps) - now) / 86400000) : null;
+    certCache.at = now;
+    certCache.days = days;
+    return days;
+  } catch (err) {
+    console.log("证书到期没读到", String(err));
+    certCache.at = now;
+    certCache.days = null;
+    return null;
+  }
+}
+
 export async function buildMonitor(env: Env): Promise<Monitor> {
   const health = await read(env);
   const { rounds } = health;
   const now = Date.now();
+  const cert = await readCertDays(env, now);
 
   const anchor = rounds.length ? Date.parse(rounds[rounds.length - 1].at) : now;
   const start = Math.floor(anchor / SLOT_MS) * SLOT_MS - (SLOTS - 1) * SLOT_MS;
@@ -216,8 +252,7 @@ export async function buildMonitor(env: Env): Promise<Monitor> {
       ms: last?.ms ?? null,
       fail: state?.fail ?? 0,
       verdict: last ? toneOf(last) : "none",
-      // 证书到期还没接口能读，等第九章接了 CF 的只读 token 再填
-      certDays: null
+      certDays: cert
     };
   });
 

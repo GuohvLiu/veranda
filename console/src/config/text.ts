@@ -209,7 +209,6 @@ export const text = {
         { tone: "warn", title: "连续 2 次失败记黄", note: "只写进 KV，不发信" },
         { tone: "bad", title: "连续 3 次失败记红并发信", note: "一刻钟还没恢复才来打扰人" },
         { tone: "warn", title: "单次响应超过 400 ms 记慢", note: "偏慢的站常态就这样，不当故障" },
-        { tone: "bad", title: "证书剩余不足 14 天发信", note: "等接上只读 token 才读得到" },
         {
           tone: "bad",
           title: "GitHub Actions 定时失败",
