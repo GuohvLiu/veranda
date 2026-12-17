@@ -308,7 +308,6 @@ npx wrangler deploy
 
 - 线上与 `main` 同源，每次合并由流水线发布。
 - 格式化以 `.prettierrc.json` 为准，`.editorconfig` 管编辑器那一层的缩进与换行，两边写的是同一套规则。
-- `.github/dependabot.yml` 每周看一次依赖、每月看一次 Action 版本，只开 PR 不动 `main`，合并前照常过检查。
 - 控制台三页里，`/api/cloudflare` 还是样例数据，云上配置的展示留到后面接真实接口。
 - 站点详情的 `releases`、`incidents` 两段结构在，数据恒为空。
 
