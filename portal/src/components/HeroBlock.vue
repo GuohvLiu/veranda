@@ -54,6 +54,7 @@ const blogHost = sites.find((s) => s.id === "blog")?.host ?? "";
 .left {
   width: 720px;
   flex: 0 0 720px;
+  min-width: 0;
 }
 
 .eyebrow {

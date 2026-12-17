@@ -114,13 +114,13 @@ const title = computed(() => {
 <style scoped>
 .shell {
   display: grid;
-  grid-template-columns: var(--v-sidebar) 1fr;
+  grid-template-columns: var(--v-sidebar) minmax(0, 1fr);
   min-height: 100vh;
   background: var(--v-bg-soft);
   transition: grid-template-columns 0.18s ease;
 }
 .shell.off {
-  grid-template-columns: 0 1fr;
+  grid-template-columns: 0 minmax(0, 1fr);
 }
 /* 侧栏收进抽屉时只剩主内容一栏，别留着那 216px 的空位 */
 .shell.compact {

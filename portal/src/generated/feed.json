@@ -1,0 +1,72 @@
+{
+  "at": "2026-12-17T07:19:50.773Z",
+  "repos": [
+    {
+      "name": "GuohvLiu / hv-blog",
+      "desc": "基于 Brittany Chiang；使用 Vue 3 + Vite + TypeScript 构建，内容由 Markdown 驱动，静态预渲染，支持 PWA 与双主题切换。",
+      "lang": "Vue",
+      "langColor": "#41b883",
+      "updated": "12-15",
+      "state": "public"
+    },
+    {
+      "name": "GuohvLiu / library",
+      "desc": "把零散笔记整理成可以按卷阅读的书，另有珍藏馆收录网盘资源，纯静态托管，打开即读。",
+      "lang": "Vue",
+      "langColor": "#41b883",
+      "updated": "12-17",
+      "state": "public"
+    },
+    {
+      "name": "GuohvLiu / beehive",
+      "desc": "开源软件授权平台。登记项目，按机器指纹签发 RSA 签名的 .lic 授权文件，管理有效期、授权数量、吊销与备份。",
+      "lang": "TypeScript",
+      "langColor": "#3178c6",
+      "updated": "12-15",
+      "state": "public"
+    },
+    {
+      "name": "GuohvLiu / omni-pdf",
+      "desc": "在浏览器界面里处理 PDF，文件留在本机。读、批注、拆拼、改字、加密签名，一套接口两种入口。",
+      "lang": "HTML",
+      "langColor": "#e34c26",
+      "updated": "12-17",
+      "state": "public"
+    },
+    {
+      "name": "GuohvLiu / snap-turtle",
+      "desc": "截图、标注、识字、归档，都在一个本地程序里。Tauri 2 + Vue 3，标注是对象不是像素，不联网也能用。",
+      "lang": "HTML",
+      "langColor": "#e34c26",
+      "updated": "12-17",
+      "state": "public"
+    }
+  ],
+  "updates": [
+    {
+      "date": "12-17",
+      "title": "运维卷补两章，文档目录迁到 manual",
+      "tag": "library"
+    },
+    {
+      "date": "12-17",
+      "title": "占位站先上线",
+      "tag": "pdf"
+    },
+    {
+      "date": "12-17",
+      "title": "占位站先上线",
+      "tag": "snap"
+    },
+    {
+      "date": "12-15",
+      "title": "窄屏页脚收起社交图标行",
+      "tag": "blog"
+    },
+    {
+      "date": "12-15",
+      "title": "示例路径与仓库目录保持一致",
+      "tag": "beehive"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { accessGuard } from "../middleware/access";
 import { buildMonitor, runRound } from "../monitor/store";
-import { cloudflare } from "./mock";
+import { cloudflareOf } from "./cloudflare";
 import { detailOf, overviewOf } from "./stats";
 
 const api = new Hono<{ Bindings: Env }>();
@@ -28,7 +28,14 @@ api.get("/sites/:id", async (c) => {
   }
 });
 
-api.get("/cloudflare", (c) => c.json(cloudflare()));
+api.get("/cloudflare", async (c) => {
+  try {
+    return c.json(await cloudflareOf(c.env));
+  } catch (err) {
+    console.error("cloudflare failed", err);
+    return c.json({ error: "upstream" }, 502);
+  }
+});
 
 api.get("/monitor", async (c) => c.json(await buildMonitor(c.env)));
 

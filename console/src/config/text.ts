@@ -89,47 +89,70 @@ export const text = {
     }
   },
   cloudflare: {
-    zone: (zone: string, plan: string, account: string) => `${zone} · ${plan} · 账号 ${account}`,
+    // 区域名从接口来，取不到就只写套餐
+    zone: (zone: string, plan: string) => (zone ? `${zone} · ${plan}` : plan),
     dash: "去控制台改",
-    cards: {
-      limit: (v: string) => `日上限 ${v}`,
-      failed: "读取失败"
+    usage: {
+      workers: "Workers 调用",
+      d1Read: "D1 行读取",
+      d1Written: "D1 行写入",
+      kvOps: "KV 请求",
+      r2Ops: "R2 操作",
+      // Workers 是当天的数，其余三样是七天窗口合计
+      today: "今天",
+      window: (n: number) => `近 ${n} 天`
     },
-    matrix: {
-      title: "配额矩阵",
-      sub: "谁在吃额度",
-      resource: "资源",
-      used: "已用",
-      limit: "上限",
-      share: "占比",
-      source: "主要来源",
-      over: "超限"
+    trend: {
+      title: "调用量",
+      sub: "一天一根，最后一根是今天",
+      total: (v: string) => `七天合计 ${v}`
+    },
+    settings: {
+      title: "SSL 与安全",
+      link: "去改",
+      ssl: "SSL 模式",
+      minTls: "最低 TLS",
+      alwaysHttps: "始终 HTTPS",
+      hsts: "HSTS",
+      tls13: "TLS 1.3",
+      http3: "HTTP/3",
+      brotli: "Brotli",
+      on: "已开启",
+      off: "未开启",
+      // HSTS 的 max-age 上游给秒，界面按天说
+      days: (n: number) => `${Math.round(n / 86400)} 天`,
+      // SSL 模式上游是英文枚举，在这儿翻一次
+      sslMode: (v: string) =>
+        ({ off: "关闭", flexible: "灵活", full: "完全", strict: "完全（严格）" })[v] ?? v
     },
     certs: {
-      title: "证书与安全",
-      link: "去改"
-    },
-    cache: {
-      title: "缓存命中",
-      sub: "近 14 天",
-      overall: "整体命中率",
-      diff: (v: string) => `较上周 ${v} pt`
+      title: "证书",
+      sub: "按到期先后",
+      expires: (d: string) => `${d} 到期`,
+      advanced: "专用",
+      universal: "通用"
     },
     dns: {
       title: "DNS",
-      sub: "只改记录，改不了去官网",
+      sub: "只读，改了不生效，去控制台",
       link: "打开 Cloudflare",
       name: "名称",
       content: "内容",
       proxy: "代理",
-      ttl: "TTL",
       proxied: "已代理",
-      dnsOnly: "仅 DNS",
-      auto: "自动"
+      dnsOnly: "仅 DNS"
     },
-    channels: {
-      title: "发布通道",
-      sub: "Workers 与 Pages"
+    scripts: {
+      title: "边缘脚本",
+      sub: "Workers 与最近一次上线的时间"
+    },
+    storage: {
+      title: "存储",
+      d1: "D1",
+      r2: "R2",
+      kv: "KV",
+      since: (d: string) => `${d} 建立`,
+      size: (kb: string) => `${kb} KB`
     }
   },
   monitor: {

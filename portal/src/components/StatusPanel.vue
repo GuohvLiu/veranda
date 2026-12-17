@@ -47,6 +47,7 @@ const foot = computed(() => {
 <style scoped>
 .status {
   flex: 1;
+  min-width: 0;
   margin-top: 6px;
   padding: 18px 22px 12px;
   background: var(--v-surface);

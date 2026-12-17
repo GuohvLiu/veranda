@@ -82,62 +82,76 @@ export interface SiteDetail {
 
 // ---------- Cloudflare ----------
 
-// 读不到的字段给 null，页面显示 —，不拿 0 顶上冒充真实值
-export interface QuotaItem {
-  key: string;
-  label: string;
-  usedText: string | null;
-  limitText: string | null;
-  ratio: number | null;
-  note: string;
-  source: string;
+// 云上这页的点数一律现场问 Cloudflare 要。哪一块 API 没给，那块就不画，
+// 不拿编好的样例顶上——这块以前就是这么错的
+export interface ZoneFacts {
+  zone: string;
+  plan: string;
+  status: string;
 }
 
-export interface CertRow {
-  key: string;
-  label: string;
+// Workers 调用上游按天给，够画七根柱子；另外三样只给窗口合计
+export interface UsageDay {
+  date: string;
+  requests: number;
+}
+
+export interface Usage {
+  workers: UsageDay[];
+  today: number;
+  d1Read: number;
+  d1Written: number;
+  kvOps: number;
+  r2Ops: number;
+}
+
+// value 是上游原样给的（full、on、1.0 这种），中文说法留在前端配置里翻
+export interface SettingItem {
+  key: "ssl" | "minTls" | "alwaysHttps" | "hsts" | "tls13" | "http3" | "brotli";
   value: string;
-  badge?: { text: string; tone: "ok" | "warn" | "bad" | "idle" };
+  flag: boolean | null;
+  // HSTS 的 max-age 是秒数，前端再换算成天
+  num: number | null;
 }
 
-export interface CacheRule {
-  path: string;
-  policy: string;
-  hit: string;
-}
-
-export interface CachePanel {
-  series: number[];
-  overall: number;
-  diff: number;
-  rules: CacheRule[];
+export interface CertItem {
+  id: string;
+  host: string;
+  kind: "advanced" | "universal";
+  status: string;
+  expires: string;
 }
 
 export interface DnsRow {
   name: string;
-  content: string;
   type: string;
+  content: string;
   proxied: boolean;
 }
 
-export interface ChannelItem {
+// size 只有 D1 报得出来，R2 只给建立时间，KV 只有名字
+export interface StorageItem {
+  key: "d1" | "r2" | "kv";
   name: string;
-  kind: "Worker" | "Pages";
-  at: string;
+  size: number | null;
+  since: string | null;
+}
+
+export interface ScriptItem {
+  id: string;
+  updated: string;
 }
 
 export interface Cloudflare {
   at: string;
-  zone: string;
-  plan: string;
-  account: string;
-  range: string;
-  cards: QuotaItem[];
-  matrix: QuotaItem[];
-  certs: CertRow[];
-  cache: CachePanel;
+  facts: ZoneFacts;
+  // 用量那块整体拿不到时给 null，页面整块不画
+  usage: Usage | null;
+  settings: SettingItem[];
+  certs: CertItem[];
   dns: DnsRow[];
-  channels: ChannelItem[];
+  storage: StorageItem[];
+  scripts: ScriptItem[];
 }
 
 // ---------- 门户 ----------

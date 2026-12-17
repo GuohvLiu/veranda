@@ -19,7 +19,6 @@ declare module 'vue' {
     ElDrawer: typeof import('element-plus/es')['ElDrawer']
     ElIcon: typeof import('element-plus/es')['ElIcon']
     IconButton: typeof import('./components/ui/IconButton.vue')['default']
-    QuotaCard: typeof import('./components/QuotaCard.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SkeletonView: typeof import('./components/SkeletonView.vue')['default']

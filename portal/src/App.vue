@@ -33,9 +33,9 @@ const { sites: probes, at } = useStatus();
     </div>
   </section>
 
-  <section class="feed">
-    <UpdateFeed :updates="updates" />
-    <RepoList :repos="repos" />
+  <section v-if="updates.length || repos.length" class="feed">
+    <UpdateFeed v-if="updates.length" :updates="updates" />
+    <RepoList v-if="repos.length" :repos="repos" />
   </section>
 
   <SiteFooter />
@@ -69,13 +69,13 @@ h2 {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 16px;
 }
 
 .feed {
   display: grid;
-  grid-template-columns: 640px 1fr;
+  grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
   gap: 96px;
   padding: 40px 68px 0;
 }

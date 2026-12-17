@@ -19,6 +19,8 @@
 - [云上设置](#云上设置)
 - [自动部署](#自动部署)
 - [分支发布](#分支发布)
+- [仓库外观](#仓库外观)
+- [仓库侧的开关](#仓库侧的开关)
 - [项目状态](#项目状态)
 - [开源许可](#开源许可)
 
@@ -28,11 +30,13 @@
 | --- | --- |
 | ![门户首页](screenshots/portal.png) | ![控制台总览](screenshots/console.png) |
 
-| 站点详情 | 探测记录 |
+| 站点详情 | 云上配置 |
 | --- | --- |
-| ![站点详情](screenshots/site.png) | ![探测记录](screenshots/monitor.png) |
+| ![站点详情](screenshots/site.png) | ![云上配置](screenshots/cloudflare.png) |
 
-门户四张卡片按 `span` 排成两行，每张带一条近七天的请求折线；控制台左侧是站点列表，右侧依次是总览、云上、监控三页。
+![探测记录](screenshots/monitor.png)
+
+门户五张卡片按 `span` 排成两行，前一行三张各占两格，后一行两张各占三格；卡片底下那两条性质来自 `portal/src/content.ts`，右栏的最近更新与开源仓库在构建前从 GitHub 抄一份。控制台左侧是站点列表，右侧依次是总览、云上、监控三页。
 
 ## 技术选型
 
@@ -72,15 +76,18 @@ veranda/
 │  └─ styles/tokens.css   颜色、圆角、字体、间距
 ├─ portal/                门户，base 为 /
 │  ├─ public/_headers     静态资源的两个安全头
+│  ├─ src/generated/      构建前从 GitHub 抄来的仓库与最近提交
 │  └─ src/                首屏、站群状态、配置
 ├─ console/               控制台，base 为 /console/
 │  └─ src/pages/          总览、站点详情、云上、监控
 ├─ worker/                接口、探测、静态资源兜底
-│  ├─ src/api/            stats（取数）、mock（样例）、index
+│  ├─ src/api/            stats（站群取数）、cloudflare（云上那页）、index
 │  ├─ src/middleware/     Access 验签
 │  ├─ src/monitor/        探测与 KV 存储
 │  └─ wrangler.jsonc      Worker 的全部云上配置
-├─ scripts/clean-dist.mjs 构建前清 dist 根，保留 console
+├─ scripts/
+│  ├─ clean-dist.mjs      构建前清 dist 根，保留 console
+│  └─ portal-feed.mjs     构建前抓一次 GitHub，写 portal/src/generated
 ├─ screenshots/           README 用的截图
 └─ docs/                  设计稿与云上笔记，本地保留，不入库
 ```
@@ -118,8 +125,9 @@ veranda/
 
 | 名字 | 形态 | 用途 |
 | --- | --- | --- |
-| `CF_API_TOKEN` | Worker secret | 读 zone 的 GraphQL 分析数据，只要 Zone → Analytics → Read |
+| `CF_API_TOKEN` | Worker secret | 只读地读区域与账户：分析、DNS、证书、设置、Workers、D1、R2、KV，见[取数令牌](#取数令牌) |
 | `CF_ZONE_ID` | var | `guohv.com` 的 zone id，取数范围就它一个 |
+| `CF_ACCOUNT_ID` | var | 账号 id，账户级的几条接口要它；每次请求都在地址里，不算机密 |
 | `ACCESS_TEAM_DOMAIN` | var | `goohv.cloudflareaccess.com` |
 | `ACCESS_AUD` | var | Access 应用的 AUD，用来验 JWT |
 | `DEV_BYPASS` | var | 只给本地开，线上永远留空字符串 |
@@ -146,13 +154,29 @@ veranda/
 
 探测走另一条线：`*/5 * * * *` 的 cron 依次请求五个子域，把 `{at, probes:[{id,status,ms}]}` 追加进 KV 的 `health` 键，30 天封顶。门户的站群状态读 `GET /public/status`——这条路径在 Access 覆盖之外，门户是公开的，不能要求登录。
 
-接口一共五条：
+云上那页整块现取，一个数都不编：
+
+| 块 | 端点 |
+| --- | --- |
+| 区域名、套餐、状态 | `GET /zones/:id` |
+| DNS 记录 | `GET /zones/:id/dns_records` |
+| SSL 模式、最低 TLS、始终 HTTPS、TLS 1.3、HTTP/3、Brotli、HSTS | `GET /zones/:id/settings` |
+| 证书与到期日 | `GET /zones/:id/ssl/certificate_packs` |
+| 边缘脚本与最后上线时间 | `GET /accounts/:id/workers/scripts` |
+| D1 库、R2 桶、KV 键空间 | `/accounts/:id/d1/database`、`/r2/buckets`、`/storage/kv/namespaces` |
+| 今日调用、七天行读写与操作数 | GraphQL `workersInvocationsAdaptive`、`d1AnalyticsAdaptiveGroups`、`kvOperationsAdaptiveGroups`、`r2OperationsAdaptiveGroups` |
+
+哪一条没取到，那一块就不画，页面不会留一行横杠等人猜。缓存命中率、WAF 拦截次数、账户配额上限这几样在免费计划下拿不到稳定的真数，界面里索性不给位置。
+
+门户右栏的「最近更新」和「开源」也不是手抄的：`scripts/portal-feed.mjs` 在构建前抓一次 GitHub，把仓库描述、语言、最后推送时间，以及五个仓最新一条非合并提交写进 `portal/src/generated/feed.json`。抓不到就沿用上一次的文件；一条都没抓到就当这次没跑，页面宁可少一块，也不显示过期的假更新。仓库清单取自 `shared/sites.json` 的 `repo` 字段，加站时只改那一个文件。`GITHUB_TOKEN` 有就带上，CI 里能避开匿名限流。
+
+接口一共六条：
 
 | 路径 | 说明 |
 | --- | --- |
-| `GET /api/overview` | 总览：总量、错误率、五日曲线、各站摘要 |
+| `GET /api/overview` | 总览：总量、错误率、七日曲线、各站摘要 |
 | `GET /api/sites/:id` | 站点详情：按日明细、路径分布、可用率 |
-| `GET /api/cloudflare` | 云上配置视图，目前是样例数据 |
+| `GET /api/cloudflare` | 云上那页：DNS、证书、SSL 设置、边缘脚本、存储与用量，全现取 |
 | `GET /api/monitor` | 探测历史，取 KV 里最近若干轮 |
 | `POST /api/monitor/probe` | 手动触发一轮探测 |
 | `GET /public/status` | 公开的站群在线状态，Access 之外 |
@@ -192,24 +216,24 @@ www.guohv.com/api/*
 
 ### 取数令牌
 
-头像 → API 凭据 → API 令牌 → 创建令牌 → 从头开始 Custom，选 **Zone** 起点（不是 Account）：
+头像 → API 凭据 → API 令牌 → 创建令牌，挑模板里的 **读取所有资源**（179 项权限，全是读）：
 
-1. 资源类型从「所有区域」改成「特定区域」，选 `guohv.com`。
-2. 权限搜索 `analytics`，勾「分析和日志 → Analytics」的「读取」。
+1. 名称填一个能认出来的，比如 `veranda-read`。
+2. 三张策略是模板带出来的：所有区域、所有账户、用户（成员资格与用户详情）。不用改。
 3. 过期时间留「无过期时间」，IP 过滤留空。
 4. 「继续以显示摘要」→ 核对 → 「创建令牌」。
 
 令牌值只显示一次。灌进 Worker 时走文件，别打印到屏幕：
 
 ```powershell
-Get-Content -Raw .\cf-analytics-token.txt | npx wrangler secret put CF_API_TOKEN
+Get-Content -Raw .\cf-read-token.txt | npx wrangler secret put CF_API_TOKEN
 ```
 
-起点选 Zone 之后，可选列表里只剩区域级权限，账户级的压根不出现；要账户级得「添加新策略」再挂一条。
+为什么不是照最小权限一条条勾：云上那页要问 DNS、证书、区域设置、Workers、D1、R2、KV、四个 GraphQL 数据集，加起来二十来项，横跨区域与账户两级，漏一项那一块就是空的；而漏了不会报错，只会安静地少一块。模板一把给全，且只有读——这个令牌真漏出去，别人也只能看，改不了任何东西。
 
-为什么只勾一条 Analytics 读取：Worker 查数据只走这一个接口，写 KV 走的是 binding 不走 API，不需要任何权限。收窄到一条之后，这个令牌真漏出去，别人也只拿得到访问统计。
+为什么这次是新建而不是改旧那条：Cloudflare 编辑已有令牌不会改令牌值，给旧令牌加权限的话，Worker 那边一行都不用动。只是旧那条叫 `veranda-analytics`，名字看不出用途，索性按用途另起一条，新值重灌一次 secret 也就一分钟。
 
-为什么不复用本机 `wrangler` 那份登录凭据：那份是本机 OAuth 的产物，会随刷新失效，权限也比这里需要的大得多，而且它只活在用户目录里，进不了 Worker 的 secret。
+为什么不复用本机 `wrangler` 那份登录凭据：那份是本机 OAuth 的产物，会随刷新失效，权限也比这里需要的大得多（还带写），而且它只活在用户目录里，进不了 Worker 的 secret。
 
 为什么留「无过期时间」：这是只读令牌，自动过期的麻烦（忘了换、监控悄悄停摆）比收益大。真要收紧，在控制台改过期时间后重灌一次 secret 就行。
 
@@ -317,8 +341,8 @@ npx wrangler deploy
 
 - 线上与 `main` 同源，每次合并由流水线发布。
 - 格式化以 `.prettierrc.json` 为准，`.editorconfig` 管编辑器那一层的缩进与换行，两边写的是同一套规则。
-- 控制台三页里，`/api/cloudflare` 还是样例数据，云上配置的展示留到后面接真实接口。
-- 分位耗时、账户维度配额、告警推送、发布记录这几块，眼下都拿不到稳定的真数：分位得自己按分钟桶累加，配额要再发一次账户维度的查询，发布得再接一个 GitHub 令牌。界面里干脆不给它们留位置——与其摆一排横杠和「暂无」，不如等真接上再放回来。
+- 三个前端面上的数都是线上真接口给的：站群统计走 GraphQL，云上那页逐端点现取，门户的更新与仓库在构建前从 GitHub 抄。仓里没有样例数据，也没有 `mock` 模块。
+- 拿不到稳定真数的几样——分位耗时、账户配额上限、发布记录、缓存命中率、WAF 拦截次数——不摆位置，等真有稳的接口再放回来。
 - 数据没回来时先铺骨架屏，版式不会跳，也不会先白一屏再突然撑开。
 
 ## 开源许可
