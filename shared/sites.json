@@ -38,8 +38,8 @@
   {
     "id": "pdf",
     "host": "omni.guohv.com",
-    "name": "通元 PDF",
-    "short": "通元 PDF",
+    "name": "Omni PDF",
+    "short": "Omni PDF",
     "color": "#c9483f",
     "span": 3,
     "desc": "在浏览器界面里处理 PDF，文件留在本机：批注、拆页拼页、改字不错位、口令与签名、涂黑与预检；Vue 3 + Node.js，PDF.js 与 pdf-lib 打底，不做账号与云存储。",

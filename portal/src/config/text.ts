@@ -22,7 +22,7 @@ export const text = {
       title: "把脑子里的东西，",
       accent: "存下来",
       tail: "。",
-      lead: "这里放着我的博客、图书馆，还有几个自己写的软件：蜂巢授权、通元PDF、鳄龟截图。",
+      lead: "这里放着我的博客、图书馆，还有几个自己写的软件：蜂巢授权、Omni PDF、鳄龟截图。",
       primary: "去博客看看",
       ghost: "GitHub"
     },
