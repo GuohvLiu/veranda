@@ -24,6 +24,6 @@ export interface Site {
 export const sites: Site[] = sitesRaw as Site[];
 
 // 页脚友链只列已经上线的站；排在最右的是门户自己，不列进来
-const FRIEND_IDS = ["blog", "library", "beehive", "pdf", "snap"];
+const FRIEND_IDS = ["blog", "library", "beehive", "pdf", "turtle"];
 
 export const friends = sites.filter((s) => FRIEND_IDS.includes(s.id));

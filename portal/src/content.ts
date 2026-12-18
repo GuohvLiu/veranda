@@ -29,7 +29,7 @@ export const facts: SiteFacts[] = [
   { id: "library", meta: ["按卷阅读", "另有珍藏"] },
   { id: "beehive", meta: ["授权签发", "需登录"] },
   { id: "pdf", meta: ["开发中", "Vue 3 / Node"] },
-  { id: "snap", meta: ["开发中", "Tauri 2 / Vue"] }
+  { id: "turtle", meta: ["开发中", "Tauri 2 / Vue"] }
 ];
 
 export const updates: Update[] = feed.updates;

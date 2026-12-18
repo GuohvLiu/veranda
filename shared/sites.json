@@ -52,15 +52,15 @@
     "features": ["jobs", "queue"]
   },
   {
-    "id": "snap",
-    "host": "snap.guohv.com",
+    "id": "turtle",
+    "host": "turtle.guohv.com",
     "name": "鳄龟截图",
     "short": "鳄龟截图",
-    "tip": "snap turtle",
+    "tip": "turtle",
     "color": "#6f55c9",
     "span": 3,
     "desc": "鳄龟截图。基于 Tauri 2、Vue 3、Element Plus、Node.js、TypeScript 等标准库实现截图、标注、裁剪、转换等功能，可接自定义 AI 模型，离线完成翻译与识别，数据不出本机。",
-    "repo": "GuohvLiu/snap-turtle",
+    "repo": "GuohvLiu/turtle",
     "login": false,
     "features": ["downloads", "channel", "verify"]
   }

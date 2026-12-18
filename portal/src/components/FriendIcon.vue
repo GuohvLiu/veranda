@@ -41,7 +41,7 @@ defineProps<{ name: string }>();
     </template>
 
     <!-- 截图：四个取景角围住一格龟甲 -->
-    <template v-else-if="name === 'snap'">
+    <template v-else-if="name === 'turtle'">
       <path d="M4 8.4V5.6A1.6 1.6 0 0 1 5.6 4h2.8" />
       <path d="M15.6 4h2.8A1.6 1.6 0 0 1 20 5.6v2.8" />
       <path d="M20 15.6v2.8a1.6 1.6 0 0 1-1.6 1.6h-2.8" />

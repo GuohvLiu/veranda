@@ -19,7 +19,7 @@ const columns = [
 const rows = [
   { host: "library.guohv.com", visits: "12,480", status: t.rows.ok },
   { host: "beehive.guohv.com", visits: "3,092", status: t.rows.warn },
-  { host: "snap.guohv.com", visits: "876", status: t.rows.bad }
+  { host: "turtle.guohv.com", visits: "876", status: t.rows.bad }
 ];
 
 const trend = [8, 12, 9, 16, 14, 21, 18, 24, 20, 27];
